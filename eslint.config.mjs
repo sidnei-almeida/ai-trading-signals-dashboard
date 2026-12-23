@@ -13,7 +13,6 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Legacy reference only — not part of the Next.js app
-    "old-quant-core/**",
   ]),
 ]);
 
