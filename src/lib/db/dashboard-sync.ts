@@ -75,7 +75,7 @@ function toDashboardData(params: {
 
 /**
  * Serve the dashboard from Postgres, which the daily Yahoo Finance job keeps
- * current (`scripts/refresh-market-data.py`).
+ * current (`src/lib/market-refresh.ts`).
  *
  * Called on every dashboard boot, but the writes are conditional: the CSV only
  * seeds an empty or older table, and the PPO backtest is recomputed only when no

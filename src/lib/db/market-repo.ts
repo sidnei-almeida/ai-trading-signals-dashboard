@@ -13,12 +13,12 @@ export interface MarketBarsSummary {
   source: string | null;
 }
 
-/** Prefix `scripts/refresh-market-data.py` writes to `market_bars.source`. */
-const YAHOO_SOURCE_PREFIX = "Yahoo Finance";
+/** `market_bars.source` of bars written by the daily refresh. */
+const YAHOO_SOURCE = "Yahoo Finance (adjusted)";
 
 /** Map a stored `source` label to the typed provenance the UI shows. */
 export function dataSourceFromLabel(source: string | null): DataSource {
-  return source?.startsWith(YAHOO_SOURCE_PREFIX) ? "yfinance" : "csv_fallback";
+  return source === YAHOO_SOURCE ? "yfinance" : "csv_fallback";
 }
 
 function toIsoDate(value: unknown): string {
@@ -56,16 +56,10 @@ export async function getMarketBarsSummary(): Promise<MarketBarsSummary> {
 }
 
 /**
- * Replace the stored bars with `rows`.
- *
- * Written as a single `unnest` insert so a 12k-bar refresh is one round trip
- * rather than one statement per row.
+ * `unnest` upserts for `rows`, so a refresh is a few statements rather than one
+ * per bar. Returned unsent: await them, or hand them to a transaction.
  */
-export async function upsertMarketBars(
-  rows: MarketDataRow[],
-  source: string,
-): Promise<number> {
-  if (rows.length === 0) return 0;
+function upsertStatements(rows: MarketDataRow[], source: string) {
   const sql = getSql();
 
   const tickers: string[] = [];
@@ -90,8 +84,6 @@ export async function upsertMarketBars(
     }
   }
 
-  if (tickers.length === 0) return 0;
-
   const statement = `
     insert into market_bars
       (ticker, bar_date, open, high, low, close, volume, source)
@@ -109,21 +101,64 @@ export async function upsertMarketBars(
       source     = excluded.source,
       updated_at = now()`;
 
+  const statements = [];
   for (let start = 0; start < tickers.length; start += UPSERT_CHUNK) {
     const end = Math.min(start + UPSERT_CHUNK, tickers.length);
-    await sql.query(statement, [
-      tickers.slice(start, end),
-      dates.slice(start, end),
-      open.slice(start, end),
-      high.slice(start, end),
-      low.slice(start, end),
-      close.slice(start, end),
-      volume.slice(start, end),
-      source,
-    ]);
+    statements.push(
+      sql.query(statement, [
+        tickers.slice(start, end),
+        dates.slice(start, end),
+        open.slice(start, end),
+        high.slice(start, end),
+        low.slice(start, end),
+        close.slice(start, end),
+        volume.slice(start, end),
+        source,
+      ]),
+    );
   }
 
-  return tickers.length;
+  return { statements, barCount: tickers.length };
+}
+
+/** Add `rows` to the stored bars, overwriting days that already exist. */
+export async function upsertMarketBars(
+  rows: MarketDataRow[],
+  source: string,
+): Promise<number> {
+  if (rows.length === 0) return 0;
+  const { statements, barCount } = upsertStatements(rows, source);
+  await getSql().transaction(statements);
+  return barCount;
+}
+
+/**
+ * Swap the whole table for a fresh Yahoo download, atomically: readers see
+ * either the old bars or the new ones. Refuses a download that is behind.
+ */
+export async function replaceMarketBars(rows: MarketDataRow[]): Promise<number> {
+  const stored = await getMarketBarsSummary();
+  const last = rows[rows.length - 1]?.date ?? "";
+  if (stored.lastDate && last < stored.lastDate) {
+    throw new Error(`Download ends on ${last}, before the stored ${stored.lastDate}.`);
+  }
+
+  const sql = getSql();
+  const { statements, barCount } = upsertStatements(rows, YAHOO_SOURCE);
+  await sql.transaction([sql`delete from market_bars`, ...statements]);
+  return barCount;
+}
+
+/** Whether the daily refresh wrote the table within the last `hours`. */
+export async function refreshedWithin(hours: number): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    select coalesce(
+      max(updated_at) > now() - ${hours} * interval '1 hour', false
+    ) as fresh
+    from market_bars where source = ${YAHOO_SOURCE}
+  `) as Array<{ fresh: boolean }>;
+  return rows[0]?.fresh === true;
 }
 
 /** Every stored bar, pivoted back into the per-date shape the dashboard uses. */

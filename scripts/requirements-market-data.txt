@@ -1,3 +1,0 @@
-# Dependencies of scripts/refresh-market-data.py (Python 3.12).
-yfinance>=1.0,<2
-psycopg[binary]>=3.2,<4

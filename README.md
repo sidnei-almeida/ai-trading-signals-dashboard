@@ -200,7 +200,6 @@ cp .env.example .env.local     # then set NEON_POSTGRES
 npm run db:migrate
 
 # Optional: download current prices from Yahoo Finance into data/market/
-pip install -r scripts/requirements-market-data.txt
 npm run data:refresh
 
 npm run dev
@@ -231,8 +230,10 @@ npm start
    | `NEON_POSTGRES` | `postgresql://…@….neon.tech/neondb?sslmode=require` |
 
 4. Run `npm run db:migrate` once against the Neon project.
-5. Add `NEON_POSTGRES` to the repository's GitHub Actions secrets so the daily refresh can write to Neon.
-6. Deploy. No inference service to provision — the policy weights are part of the bundle.
+5. Deploy. The daily price refresh is declared in `vercel.json` and starts with the first production deployment.
+6. Run `vercel schedules invoke refresh-market-data` to load current prices right away.
+
+   No inference service to provision — the policy weights are part of the bundle.
 
 Favicon, Apple touch icon, `site.webmanifest`, and Open Graph image are generated from `src/app/icon.svg`, `src/app/apple-icon.svg`, and `src/app/opengraph-image.tsx`.
 
@@ -253,7 +254,7 @@ ai-trading-signals-dashboard/
 ├── models/
 │   └── ppo_policy_100k.onnx      # Source checkpoint for the weight export
 ├── scripts/
-│   ├── refresh-market-data.py    # Yahoo Finance → Neon (or a local CSV)
+│   ├── refresh-market-data.ts    # Yahoo Finance → local CSV
 │   ├── db-migrate.ts             # Applies src/lib/db/schema.sql to Neon
 │   └── export-ppo-weights.py     # ONNX → src/lib/ppo/ppo-weights.ts
 ├── src/
@@ -308,10 +309,10 @@ The browser calls same-origin routes; all model and data work happens server-sid
 
 ### Daily refresh
 
-`.github/workflows/refresh-market-data.yml` runs `scripts/refresh-market-data.py` on weekdays after the US close and replaces `market_bars` in one transaction.
+Vercel Schedules calls the private function `/api/refresh-market-data` on weekdays at 17:30 New York time, and it replaces `market_bars` in one transaction.
 
 - **Yahoo Finance, adjusted closes** — the same source and adjustment the policy was trained on
-- **About ten requests a day**, whatever the traffic — visitors only ever read Postgres
+- **Five requests a day**, no API key, whatever the traffic — visitors only ever read Postgres
 - **Full history every time** — a dividend rescales every earlier price, so appending days to an old download would leave a false jump
 - **All or nothing** — if Yahoo is unavailable or a ticker is incomplete, the previous bars stay, and a second run tries again four hours later
 
