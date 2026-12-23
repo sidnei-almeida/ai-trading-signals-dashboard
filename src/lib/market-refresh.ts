@@ -29,7 +29,7 @@ export interface ValidatedBars {
   missingDates: string[];
 }
 
-function newYorkClock(now: Date): { date: string; time: string } {
+export function newYorkClock(now = new Date()): { date: string; time: string } {
   const [date, time] = now
     .toLocaleString("sv-SE", { timeZone: "America/New_York" })
     .split(" ");
@@ -89,6 +89,53 @@ export function validateBars(
     }
   }
 
+  return { rows, missingDates };
+}
+
+/**
+ * Put back days the download lacks but the database has. Yahoo sometimes blanks
+ * a day it already published, usually the previous one, for a few hours.
+ *
+ * The stored bar carries an older dividend adjustment, so it is rescaled by how
+ * much the closest earlier day changed between the two downloads.
+ */
+export function restoreMissingDays(
+  downloaded: ValidatedBars,
+  stored: MarketDataRow[],
+): ValidatedBars {
+  const storedByDate = new Map(stored.map((row) => [row.date, row]));
+  const rows = [...downloaded.rows];
+  const missingDates: string[] = [];
+
+  for (const date of downloaded.missingDates) {
+    const kept = storedByDate.get(date);
+    const anchor = downloaded.rows.findLast(
+      (row) => row.date < date && storedByDate.has(row.date),
+    );
+    if (!kept || !anchor) {
+      missingDates.push(date);
+      continue;
+    }
+
+    const before = storedByDate.get(anchor.date)!;
+    const ohlcv = {} as Record<Ticker, OhlcvBar>;
+    const prices = {} as Record<Ticker, number>;
+    for (const ticker of RL_TICKERS) {
+      const scale = anchor.prices[ticker] / before.prices[ticker];
+      const bar = kept.ohlcv[ticker];
+      ohlcv[ticker] = {
+        open: bar.open * scale,
+        high: bar.high * scale,
+        low: bar.low * scale,
+        close: bar.close * scale,
+        volume: bar.volume,
+      };
+      prices[ticker] = ohlcv[ticker].close;
+    }
+    rows.push({ date, prices, ohlcv });
+  }
+
+  rows.sort((a, b) => a.date.localeCompare(b.date));
   return { rows, missingDates };
 }
 

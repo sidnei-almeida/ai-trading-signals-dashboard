@@ -28,17 +28,19 @@ export function SignalExecutionFeedPanel() {
     <Panel
       title="Signal & Execution Feed"
       subtitle="Live trading assistant activity · simulated"
-      className="min-h-[300px]"
-      bodyClassName="flex min-h-[260px] flex-col p-0"
+      bodyClassName="p-0"
     >
       {activityLog.length === 0 ? (
-        <p className="px-4 py-3 text-xs text-zinc-500">
+        <p className="h-[320px] px-4 py-3 text-xs text-zinc-500">
           No events yet. Start the agent or run a rebalance simulation.
         </p>
       ) : (
-        <div className="min-h-[260px] flex-1 overflow-auto px-4 pb-4 pt-1">
+        // Fixed height: a row arrives on every tick, so the feed has to scroll
+        // inside the card. The scroll sits on Table's own container because that
+        // is what the sticky header sticks to.
+        <div className="h-[320px] px-4 pb-4 pt-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-auto">
           <Table className="dashboard-table-compact">
-            <TableHeader className="sticky top-0 z-10 bg-[#1a2826] shadow-[0_1px_0_0_rgba(128,144,118,0.15)]">
+            <TableHeader className="sticky top-0 z-10 shadow-[0_1px_0_0_rgba(128,144,118,0.15)] [&_th]:bg-[#1a2826]!">
               <TableRow className="border-zinc-800 hover:bg-transparent">
                 <TableHead className="w-[64px] text-zinc-500">Time</TableHead>
                 <TableHead className="w-[72px] text-zinc-500">Source</TableHead>

@@ -56,10 +56,10 @@ export async function getMarketBarsSummary(): Promise<MarketBarsSummary> {
 }
 
 /**
- * `unnest` upserts for `rows`, so a refresh is a few statements rather than one
- * per bar. Returned unsent: await them, or hand them to a transaction.
+ * `unnest` inserts for `rows`, so a refresh is a few statements rather than one
+ * per bar. Returned unsent, to be run in a transaction.
  */
-function upsertStatements(rows: MarketDataRow[], source: string) {
+function insertStatements(rows: MarketDataRow[], source: string) {
   const sql = getSql();
 
   const tickers: string[] = [];
@@ -92,14 +92,7 @@ function upsertStatements(rows: MarketDataRow[], source: string) {
       $1::text[], $2::date[], $3::float8[], $4::float8[],
       $5::float8[], $6::float8[], $7::float8[]
     ) as u(t, d, o, h, l, c, v)
-    on conflict (ticker, bar_date) do update set
-      open       = excluded.open,
-      high       = excluded.high,
-      low        = excluded.low,
-      close      = excluded.close,
-      volume     = excluded.volume,
-      source     = excluded.source,
-      updated_at = now()`;
+    on conflict (ticker, bar_date) do nothing`;
 
   const statements = [];
   for (let start = 0; start < tickers.length; start += UPSERT_CHUNK) {
@@ -121,13 +114,16 @@ function upsertStatements(rows: MarketDataRow[], source: string) {
   return { statements, barCount: tickers.length };
 }
 
-/** Add `rows` to the stored bars, overwriting days that already exist. */
-export async function upsertMarketBars(
+/**
+ * Fill an empty table. Never overwrites: a refresh may commit between the
+ * caller's emptiness check and this write, and its bars are the better ones.
+ */
+export async function seedMarketBars(
   rows: MarketDataRow[],
   source: string,
 ): Promise<number> {
   if (rows.length === 0) return 0;
-  const { statements, barCount } = upsertStatements(rows, source);
+  const { statements, barCount } = insertStatements(rows, source);
   await getSql().transaction(statements);
   return barCount;
 }
@@ -144,21 +140,24 @@ export async function replaceMarketBars(rows: MarketDataRow[]): Promise<number> 
   }
 
   const sql = getSql();
-  const { statements, barCount } = upsertStatements(rows, YAHOO_SOURCE);
-  await sql.transaction([sql`delete from market_bars`, ...statements]);
+  const { statements, barCount } = insertStatements(rows, YAHOO_SOURCE);
+  await sql.transaction([
+    // Blocks a concurrent seed or refresh; plain reads are not affected.
+    sql`lock table market_bars in share row exclusive mode`,
+    sql`delete from market_bars`,
+    ...statements,
+  ]);
   return barCount;
 }
 
-/** Whether the daily refresh wrote the table within the last `hours`. */
-export async function refreshedWithin(hours: number): Promise<boolean> {
+/** Newest day written by the daily refresh, or null if it never ran. */
+export async function latestYahooDate(): Promise<string | null> {
   const sql = getSql();
   const rows = (await sql`
-    select coalesce(
-      max(updated_at) > now() - ${hours} * interval '1 hour', false
-    ) as fresh
+    select max(bar_date)::text as last_date
     from market_bars where source = ${YAHOO_SOURCE}
-  `) as Array<{ fresh: boolean }>;
-  return rows[0]?.fresh === true;
+  `) as Array<{ last_date: string | null }>;
+  return rows[0]?.last_date ?? null;
 }
 
 /** Every stored bar, pivoted back into the per-date shape the dashboard uses. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { firstUnseenIndex, viewRange } from "@/lib/chart-range";
+import { availableRanges, firstUnseenIndex, viewRange } from "@/lib/chart-range";
 import { describeCoverage, isStale } from "@/lib/data-freshness";
 
 test("a holiday weekend is not stale, a stopped job is", () => {
@@ -25,6 +25,9 @@ test("the unseen range is its own backtest, other ranges are slices", () => {
   assert.deepEqual(unseen.chart.dates, ["2022-12-29", "2022-12-30"]);
   assert.deepEqual(unseen.chart.agent_history, [100, 110]);
   assert.deepEqual(unseen.live, []);
+
+  assert.deepEqual(availableRanges(["unseen", "all"], oos), ["unseen", "all"]);
+  assert.deepEqual(availableRanges(["unseen", "all"], undefined), ["all"]);
 
   const all = viewRange(full, live, oos, "all");
   assert.equal(all.chart, full);

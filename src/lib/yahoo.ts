@@ -87,9 +87,10 @@ async function fetchTicker(ticker: Ticker): Promise<TickerBars> {
 
 /** The full history of every ticker: five requests. */
 export async function fetchYahooBars(): Promise<Record<Ticker, TickerBars>> {
+  const all = await Promise.all(RL_TICKERS.map(fetchTicker));
   const out = {} as Record<Ticker, TickerBars>;
-  for (const ticker of RL_TICKERS) {
-    out[ticker] = await fetchTicker(ticker);
-  }
+  RL_TICKERS.forEach((ticker, i) => {
+    out[ticker] = all[i];
+  });
   return out;
 }

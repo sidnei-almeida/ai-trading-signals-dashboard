@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 const TOPBAR_BADGES = [
   { label: "PPO Policy", active: true },
-  { label: "ONNX Runtime", active: false },
+  { label: "In-process inference", active: false },
   { label: "Paper Trading", active: true },
   { label: "S&P 500 Universe", active: false },
 ] as const;
@@ -238,7 +238,7 @@ export function AppTopbar() {
           </span>
         </span>
         <span>
-          <span className="label">API:</span>
+          <span className="label">Policy:</span>
           <span
             className={cn(
               "value",
@@ -246,8 +246,8 @@ export function AppTopbar() {
             )}
           >
             {health?.isLive && health.model_loaded
-              ? "FinSight API · Online"
-              : "FinSight API · Offline"}
+              ? "In-process · Online"
+              : "In-process · Offline"}
           </span>
         </span>
         <span>

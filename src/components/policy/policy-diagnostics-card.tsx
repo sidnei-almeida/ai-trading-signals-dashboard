@@ -47,7 +47,7 @@ export function PolicyDiagnosticsCard() {
         ? "text-red-400/90"
         : "text-zinc-500";
   const source = lastPrediction?.isLive
-    ? "FinSight API"
+    ? "In-process policy"
     : lastPrediction
       ? "Demo fallback"
       : "—";

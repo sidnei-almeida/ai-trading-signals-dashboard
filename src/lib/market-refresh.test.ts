@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { RL_TICKERS } from "@/lib/constants";
-import { validateBars } from "@/lib/market-refresh";
+import { restoreMissingDays, validateBars } from "@/lib/market-refresh";
 import { parseYahooChart, type TickerBars } from "@/lib/yahoo";
 import type { Ticker } from "@/types/rl-trading";
 
@@ -77,4 +77,22 @@ test("refuses unusable downloads", () => {
   const short = history();
   for (const t of RL_TICKERS) short[t] = new Map([...short[t]].slice(-500));
   assert.throws(() => validateBars(short, evening), /Only 500 days/);
+});
+
+test("keeps a stored day Yahoo blanked, on the new dividend scale", () => {
+  const stored = validateBars(history(), evening).rows;
+
+  // Same history after a dividend: every price is 2% lower, one day is gone.
+  const next = history();
+  for (const t of RL_TICKERS) for (const d of dates) next[t].set(d, bar(98));
+  next.MSFT.set(dates[2_998], null);
+
+  const fixed = restoreMissingDays(validateBars(next, evening), stored);
+  assert.deepEqual(fixed.missingDates, []);
+  assert.equal(fixed.rows.length, 3_000);
+  assert.equal(fixed.rows[2_998].date, dates[2_998]);
+  assert.ok(Math.abs(fixed.rows[2_998].prices.MSFT - 98) < 1e-9);
+
+  const unknown = restoreMissingDays(validateBars(next, evening), []);
+  assert.deepEqual(unknown.missingDates, [dates[2_998]]);
 });

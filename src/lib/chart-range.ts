@@ -26,6 +26,14 @@ export function firstUnseenIndex(dates: string[]): number {
   return dates.findIndex((date) => date > TRAINING_END_DATE);
 }
 
+/** "unseen" is offered only when that backtest exists, never as a fallback. */
+export function availableRanges(
+  ranges: RangeKey[],
+  outOfSample: DashboardData["out_of_sample"] | undefined,
+): RangeKey[] {
+  return outOfSample ? ranges : ranges.filter((range) => range !== "unseen");
+}
+
 export interface ChartView {
   chart: HistoricalChartSnapshot;
   /** Live points inside the view, re-indexed to `chart`. */

@@ -10,7 +10,7 @@ import {
   dataSourceFromLabel,
   getMarketBarsSummary,
   loadMarketCloses,
-  upsertMarketBars,
+  seedMarketBars,
 } from "@/lib/db/market-repo";
 import { loadMarketData } from "@/lib/market-csv";
 import { runPpoBacktest, type BacktestBar } from "@/lib/ppo/backtest";
@@ -78,7 +78,7 @@ function toDashboardData(params: {
  * current (`src/lib/market-refresh.ts`).
  *
  * Called on every dashboard boot, but the writes are conditional: the CSV only
- * seeds an empty or older table, and the PPO backtest is recomputed only when no
+ * seeds an empty table, and the PPO backtest is recomputed only when no
  * stored run matches the current fingerprint (model, simulation revision, cash,
  * cost and the exact prices).
  *
@@ -111,25 +111,14 @@ export async function syncDashboardData(
     };
   }
 
-  // 1 — what Postgres already holds. This is the served source of truth, and
-  // comparing it to the CSV is also the freshness check, so the common case
-  // costs one query rather than a separate count.
+  // 1 — what Postgres already holds. This is the served source of truth.
   let bars = await loadMarketCloses();
 
-  const csvLast = csv.rows[csv.rows.length - 1]?.date ?? null;
-  const storedLast = bars[bars.length - 1]?.date ?? null;
-
-  // 2 — the CSV is a seed, not a mirror. Write it only when the table is empty
-  // or the file genuinely reaches further than what is stored; otherwise a
-  // database already carrying fresher bars from the daily job would be
-  // rewritten with the bundled snapshot on every single boot.
-  const needsSeed =
-    csv.rows.length > 0 &&
-    (storedLast === null || (csvLast !== null && csvLast > storedLast));
-
+  // 2 — the CSV only gets a new database started. Mixing it into existing bars
+  // would join two different dividend adjustments.
   let barsWritten = 0;
-  if (needsSeed) {
-    barsWritten = await upsertMarketBars(csv.rows, csv.source);
+  if (bars.length === 0) {
+    barsWritten = await seedMarketBars(csv.rows, csv.source);
     bars = await loadMarketCloses();
   }
 
@@ -169,17 +158,23 @@ export async function syncDashboardData(
 
   const backtest = runPpoBacktest(bars, startingCash);
 
-  await saveBacktestRun({
-    fingerprint,
-    modelSha256: PPO_MODEL_INFO.sha256,
-    dataSource,
-    startingCash,
-    transactionCost: TRANSACTION_COST,
-    currentAllocation: backtest.current_allocation,
-    dates: bars.map((b) => b.date),
-    agentHistory: backtest.agent_history,
-    benchmarkHistory: backtest.benchmark_history,
-  });
+  // Storing it only saves the next visitor the work, so a failure here is no
+  // reason to withhold a finished backtest from this one.
+  try {
+    await saveBacktestRun({
+      fingerprint,
+      modelSha256: PPO_MODEL_INFO.sha256,
+      dataSource,
+      startingCash,
+      transactionCost: TRANSACTION_COST,
+      currentAllocation: backtest.current_allocation,
+      dates: bars.map((b) => b.date),
+      agentHistory: backtest.agent_history,
+      benchmarkHistory: backtest.benchmark_history,
+    });
+  } catch (error) {
+    console.error("[dashboard-sync] could not store the backtest:", error);
+  }
 
   return {
     data: toDashboardData({

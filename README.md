@@ -314,13 +314,14 @@ Vercel Schedules calls the private function `/api/refresh-market-data` on weekda
 - **Yahoo Finance, adjusted closes** — the same source and adjustment the policy was trained on
 - **Five requests a day**, no API key, whatever the traffic — visitors only ever read Postgres
 - **Full history every time** — a dividend rescales every earlier price, so appending days to an old download would leave a false jump
-- **All or nothing** — if Yahoo is unavailable or a ticker is incomplete, the previous bars stay, and a second run tries again four hours later
+- **All or nothing** — if Yahoo is unavailable or the download looks wrong, the previous bars stay, and a second run tries again four hours later
+- **No lost days** — if Yahoo blanks a day that is already stored, the stored bar is kept, rescaled to the new adjustment
 
 ### Persistence
 
 Opening the dashboard calls `GET /api/dashboard-data`, which:
 
-1. seeds `market_bars` from the CSV if the table is empty or older than the file;
+1. seeds `market_bars` from the CSV if the table is empty;
 2. looks for a `backtest_runs` row whose fingerprint matches the current model checkpoint, starting cash, transaction cost, and exact prices;
 3. runs the PPO backtest and stores its curve in `backtest_points` only when no such run exists.
 

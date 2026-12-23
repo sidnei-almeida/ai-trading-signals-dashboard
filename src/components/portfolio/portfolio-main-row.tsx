@@ -5,7 +5,12 @@ import { useState } from "react";
 import { PerformanceChart } from "@/components/charts/performance-chart";
 import { Panel } from "@/components/dashboard/panel";
 import { usePortfolioAnalytics } from "@/hooks/use-portfolio-analytics";
-import { RANGE_LABELS, viewRange, type RangeKey } from "@/lib/chart-range";
+import {
+  availableRanges,
+  RANGE_LABELS,
+  viewRange,
+  type RangeKey,
+} from "@/lib/chart-range";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { useDashboardStore } from "@/store/dashboard-store";
@@ -28,7 +33,7 @@ export function PortfolioMainRow() {
         bodyClassName="flex min-h-0 flex-col"
         action={
           <div className="flex gap-1">
-            {RANGES.map((r) => (
+            {availableRanges(RANGES, outOfSample).map((r) => (
               <Button
                 key={r}
                 size="sm"

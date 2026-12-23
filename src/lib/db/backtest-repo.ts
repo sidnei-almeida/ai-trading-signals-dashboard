@@ -130,7 +130,11 @@ export async function findBacktestRun(
   };
 }
 
-export async function saveBacktestRun(input: BacktestRunInput): Promise<number> {
+/**
+ * Store a run and its curve in one transaction. Two visitors can compute the
+ * same run at once: the second waits on the first one's row, then replaces it.
+ */
+export async function saveBacktestRun(input: BacktestRunInput): Promise<void> {
   const sql = getSql();
   const { dates, agentHistory, benchmarkHistory } = input;
 
@@ -138,7 +142,7 @@ export async function saveBacktestRun(input: BacktestRunInput): Promise<number> 
     throw new Error("Refusing to store a backtest run with no points.");
   }
 
-  const rows = (await sql`
+  const upsertRun = sql`
     insert into backtest_runs (
       fingerprint, model_sha256, data_source, starting_cash, transaction_cost,
       first_date, last_date, bar_count,
@@ -161,39 +165,42 @@ export async function saveBacktestRun(input: BacktestRunInput): Promise<number> 
       current_allocation    = excluded.current_allocation,
       final_agent_value     = excluded.final_agent_value,
       final_benchmark_value = excluded.final_benchmark_value
-    returning id
-  `) as Array<{ id: number }>;
+  `;
 
-  const runId = rows[0].id;
-
-  // A conflicting fingerprint means the curves are identical by definition,
-  // but clearing keeps a partially written run from leaving stale points.
-  await sql`delete from backtest_points where run_id = ${runId}`;
+  const clearPoints = sql`
+    delete from backtest_points
+    where run_id = (select id from backtest_runs where fingerprint = ${input.fingerprint})
+  `;
 
   const statement = `
     insert into backtest_points (run_id, idx, bar_date, agent_value, benchmark_value)
-    select $1::bigint, i, d, a, b
-    from unnest($2::int[], $3::date[], $4::float8[], $5::float8[]) as u(i, d, a, b)`;
+    select r.id, i, d, a, b
+    from backtest_runs r,
+      unnest($2::int[], $3::date[], $4::float8[], $5::float8[]) as u(i, d, a, b)
+    where r.fingerprint = $1`;
 
   const idx = dates.map((_, i) => i);
+  const insertPoints = [];
 
   for (let start = 0; start < dates.length; start += INSERT_CHUNK) {
     const end = Math.min(start + INSERT_CHUNK, dates.length);
-    await sql.query(statement, [
-      runId,
-      idx.slice(start, end),
-      dates.slice(start, end),
-      agentHistory.slice(start, end),
-      benchmarkHistory.slice(start, end),
-    ]);
+    insertPoints.push(
+      sql.query(statement, [
+        input.fingerprint,
+        idx.slice(start, end),
+        dates.slice(start, end),
+        agentHistory.slice(start, end),
+        benchmarkHistory.slice(start, end),
+      ]),
+    );
   }
 
-  await sql`
+  const prune = sql`
     delete from backtest_runs
     where id not in (
       select id from backtest_runs order by computed_at desc limit ${RUNS_TO_KEEP}
     )
   `;
 
-  return runId;
+  await sql.transaction([upsertRun, clearPoints, ...insertPoints, prune]);
 }

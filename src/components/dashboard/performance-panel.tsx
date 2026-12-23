@@ -4,7 +4,12 @@ import { useMemo, useState } from "react";
 
 import { PerformanceChart } from "@/components/charts/performance-chart";
 import { Panel } from "@/components/dashboard/panel";
-import { RANGE_LABELS, viewRange, type RangeKey } from "@/lib/chart-range";
+import {
+  availableRanges,
+  RANGE_LABELS,
+  viewRange,
+  type RangeKey,
+} from "@/lib/chart-range";
 import { computeReturn, formatPercent } from "@/lib/format";
 import { useDashboardStore } from "@/store/dashboard-store";
 import { cn } from "@/lib/utils";
@@ -115,7 +120,7 @@ export function PerformancePanel() {
       bodyClassName="flex min-h-0 flex-col"
       action={
         <div className="flex shrink-0 gap-1">
-          {RANGES.map((r) => (
+          {availableRanges(RANGES, outOfSample).map((r) => (
             <button
               key={r}
               type="button"
