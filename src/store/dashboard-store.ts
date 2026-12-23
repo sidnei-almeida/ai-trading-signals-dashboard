@@ -59,10 +59,8 @@ interface DashboardState {
 }
 
 const defaultSettings: SessionSettings = {
-  operatingMode: "paper",
   rebalanceIntervalMinutes: 15,
   startingCash: 100_000,
-  dataSourcePreference: "auto",
   replayTickMs: 2000,
   autoStartAgent: true,
 };

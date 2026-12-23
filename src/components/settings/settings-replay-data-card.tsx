@@ -10,13 +10,6 @@ import { dataSourceDisplayLabel } from "@/lib/market-watch";
 import { useReplayEngine } from "@/hooks/use-replay-engine";
 import { useDashboardStore } from "@/store/dashboard-store";
 import { NumberField } from "@/components/ui/number-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
@@ -105,22 +98,6 @@ export function SettingsReplayDataCard() {
           value={settings.startingCash}
           onValueChange={(startingCash) => setSettings({ startingCash })}
         />
-      </SettingRow>
-      <SettingRow label="Data source preference">
-        <Select
-          value={settings.dataSourcePreference}
-          onValueChange={(v) =>
-            setSettings({ dataSourcePreference: v as "api" | "auto" })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="auto">Auto (API then fallback)</SelectItem>
-            <SelectItem value="api">Prefer API</SelectItem>
-          </SelectContent>
-        </Select>
       </SettingRow>
       <p className="text-[10px] leading-snug text-zinc-600">
         Historical Market Replay · Local CSV runtime · No live broker execution

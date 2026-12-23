@@ -51,7 +51,7 @@ export function SettingsSummaryCard() {
         <SummaryColumn>
           <SpecLine
             label="Execution"
-            value={settings.operatingMode === "paper" ? "Paper trading" : "Demo"}
+            value="Paper trading"
           />
           <SpecLine label="Starting cash" value={`$${settings.startingCash.toLocaleString()}`} />
         </SummaryColumn>

@@ -181,10 +181,8 @@ export interface GuardrailConfig {
 }
 
 export interface SessionSettings {
-  operatingMode: "paper" | "demo";
   rebalanceIntervalMinutes: number;
   startingCash: number;
-  dataSourcePreference: "api" | "auto";
   /** Ms between historical replay ticks when agent is running */
   replayTickMs: number;
   /** Start the replay session automatically once boot completes */

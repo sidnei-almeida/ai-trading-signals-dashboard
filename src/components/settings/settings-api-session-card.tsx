@@ -12,13 +12,6 @@ import {
 } from "@/lib/constants";
 import { useDashboardStore } from "@/store/dashboard-store";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { Hint } from "@/components/ui/tooltip";
 
@@ -34,7 +27,7 @@ function SessionMetric({ label, value }: { label: string; value: string }) {
 }
 
 export function SettingsApiSessionCard() {
-  const { settings, setSettings, health } = useDashboardStore();
+  const { health } = useDashboardStore();
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
 
@@ -77,29 +70,13 @@ export function SettingsApiSessionCard() {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <SettingRow label="Trading session">
-          <Select
-            value={settings.operatingMode}
-            onValueChange={(v) => setSettings({ operatingMode: v as "paper" | "demo" })}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="paper">Paper trading</SelectItem>
-              <SelectItem value="demo">Demo</SelectItem>
-            </SelectContent>
-          </Select>
-        </SettingRow>
-        <SettingRow label="Inference route">
-          <p className="font-mono text-[10px] leading-snug text-zinc-400">
-            POST {INFERENCE_ENDPOINT}
-            <br />
-            {INFERENCE_RUNTIME_LABEL}
-          </p>
-        </SettingRow>
-      </div>
+      <SettingRow label="Inference route">
+        <p className="font-mono text-[10px] leading-snug text-zinc-400">
+          POST {INFERENCE_ENDPOINT}
+          <br />
+          {INFERENCE_RUNTIME_LABEL}
+        </p>
+      </SettingRow>
 
       <div className="rounded-md border border-zinc-800/70 bg-zinc-950/40 px-2.5 py-2">
         <div className="flex items-center justify-between gap-2">
@@ -138,7 +115,7 @@ export function SettingsApiSessionCard() {
         <div className="grid grid-cols-2 gap-2">
           <SessionMetric
             label="Execution"
-            value={settings.operatingMode === "paper" ? "Paper trading" : "Demo"}
+            value="Paper trading"
           />
           <SessionMetric label="Model" value={POLICY_MODEL_INFO.checkpoint} />
           <SessionMetric label="Runtime" value={POLICY_MODEL_INFO.runtime} />
