@@ -133,8 +133,6 @@
 .sidebar-nav {
   flex: 1;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
   padding: 6px 0 8px;
 }
 
@@ -259,31 +257,6 @@
   padding: 0;
   border: none;
   overflow: hidden;
-}
-
-/* Collapsed tooltips */
-.sidebar.collapsed .sidebar-nav-item[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  left: calc(100% + 12px);
-  top: 50%;
-  z-index: 50;
-  transform: translateY(-50%);
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(248, 215, 148, 0.15);
-  background: var(--emerald);
-  color: var(--khaki);
-  font-family: var(--font-sora), var(--font-sans), sans-serif;
-  font-size: 11px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.sidebar.collapsed .sidebar-nav-item[data-tip]:hover::after {
-  opacity: 1;
 }
 
 /* —— Operating mode —— */

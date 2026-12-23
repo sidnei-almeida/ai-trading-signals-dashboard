@@ -60,22 +60,9 @@
   font-family: var(--font-ibm-plex-mono), var(--font-mono), monospace;
 }
 
-.dashboard-app ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.dashboard-app ::-webkit-scrollbar-track {
-  background: var(--noir);
-}
-
-.dashboard-app ::-webkit-scrollbar-thumb {
+::selection {
   background: var(--emerald-2);
-  border-radius: 2px;
-}
-
-.dashboard-app ::-webkit-scrollbar-thumb:hover {
-  background: var(--wasabi-dim);
+  color: var(--khaki);
 }
 
 /* —— Tailwind zinc/semantic remaps (styling only) —— */

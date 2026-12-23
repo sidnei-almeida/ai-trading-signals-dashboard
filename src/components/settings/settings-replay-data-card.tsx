@@ -9,7 +9,7 @@ import { describeCoverage } from "@/lib/data-freshness";
 import { dataSourceDisplayLabel } from "@/lib/market-watch";
 import { useReplayEngine } from "@/hooks/use-replay-engine";
 import { useDashboardStore } from "@/store/dashboard-store";
-import { Input } from "@/components/ui/input";
+import { NumberField } from "@/components/ui/number-field";
 import {
   Select,
   SelectContent,
@@ -87,19 +87,23 @@ export function SettingsReplayDataCard() {
         />
       </SettingRow>
       <SettingRow label="Replay tick interval (ms)" value={String(settings.replayTickMs)}>
-        <Input
-          type="number"
-          className="h-8 font-mono text-xs"
+        <NumberField
+          aria-label="Replay tick interval"
+          min={100}
+          max={60_000}
+          step={100}
           value={settings.replayTickMs}
-          onChange={(e) => setSettings({ replayTickMs: Number(e.target.value) })}
+          onValueChange={(replayTickMs) => setSettings({ replayTickMs })}
         />
       </SettingRow>
       <SettingRow label="Starting cash">
-        <Input
-          type="number"
-          className="h-8 font-mono text-xs"
+        <NumberField
+          aria-label="Starting cash"
+          min={1_000}
+          max={1_000_000_000}
+          step={1_000}
           value={settings.startingCash}
-          onChange={(e) => setSettings({ startingCash: Number(e.target.value) })}
+          onValueChange={(startingCash) => setSettings({ startingCash })}
         />
       </SettingRow>
       <SettingRow label="Data source preference">
@@ -109,7 +113,7 @@ export function SettingsReplayDataCard() {
             setSettings({ dataSourcePreference: v as "api" | "auto" })
           }
         >
-          <SelectTrigger className="h-8 text-xs">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

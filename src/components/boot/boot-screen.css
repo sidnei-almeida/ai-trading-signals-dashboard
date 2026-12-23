@@ -167,8 +167,6 @@
 .boot-log {
   margin: 0;
   padding: 0.75rem;
-  max-height: 140px;
-  overflow-y: auto;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid rgba(128, 144, 118, 0.08);

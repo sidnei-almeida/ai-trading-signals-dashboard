@@ -9,6 +9,7 @@ import {
 } from "@/lib/constants";
 import { useDashboardStore } from "@/store/dashboard-store";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 function GridItem({
   label,
@@ -27,7 +28,6 @@ function GridItem({
           "mt-0.5 break-all font-mono text-[10px] leading-snug text-zinc-300",
           valueClassName,
         )}
-        title={value}
       >
         {value}
       </dd>
@@ -71,9 +71,11 @@ export function PolicyDiagnosticsCard() {
         </div>
         <div className="min-w-0">
           <p className="text-[10px] text-zinc-500">Last inference</p>
-          <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-300" title={lastInference}>
-            {lastInference}
-          </p>
+          <Hint text={lastInference}>
+            <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-300">
+              {lastInference}
+            </p>
+          </Hint>
         </div>
         <div>
           <p className="text-[10px] text-zinc-500">Latency</p>

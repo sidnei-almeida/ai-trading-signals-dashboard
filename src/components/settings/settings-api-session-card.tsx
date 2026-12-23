@@ -20,14 +20,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 function SessionMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-md border border-zinc-800/60 bg-zinc-950/50 px-2.5 py-2">
       <p className="text-[10px] text-zinc-500">{label}</p>
-      <p className="mt-0.5 truncate font-mono text-[11px] text-zinc-200" title={value}>
-        {value}
-      </p>
+      <Hint text={value}>
+        <p className="mt-0.5 truncate font-mono text-[11px] text-zinc-200">{value}</p>
+      </Hint>
     </div>
   );
 }
@@ -82,11 +83,11 @@ export function SettingsApiSessionCard() {
             value={settings.operatingMode}
             onValueChange={(v) => setSettings({ operatingMode: v as "paper" | "demo" })}
           >
-            <SelectTrigger className="h-8 text-xs">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="paper">Paper Trading (research demo)</SelectItem>
+              <SelectItem value="paper">Paper trading</SelectItem>
               <SelectItem value="demo">Demo</SelectItem>
             </SelectContent>
           </Select>

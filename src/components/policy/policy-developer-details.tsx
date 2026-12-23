@@ -1,6 +1,8 @@
 "use client";
 
 import { INFERENCE_RUNTIME_LABEL } from "@/lib/constants";
+import { Disclosure } from "@/components/ui/disclosure";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useDashboardStore } from "@/store/dashboard-store";
 import type { ObservationVector } from "@/types/rl-trading";
 
@@ -20,36 +22,43 @@ export function PolicyDeveloperDetails({
   const lastPrediction = useDashboardStore((s) => s.lastPrediction);
 
   return (
-    <details className="rounded-lg border border-zinc-800/90 bg-[#11151a]/90">
-      <summary className="cursor-pointer px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 marker:content-none [&::-webkit-details-marker]:hidden">
-        Developer Details
-      </summary>
+    <Disclosure
+      title="Developer Details"
+      className="dash-panel"
+      triggerClassName="px-4 py-2.5 text-[11px] font-semibold tracking-wider text-zinc-400"
+    >
       <div className="space-y-4 border-t border-zinc-800/80 px-4 py-3 text-[11px]">
         <div>
           <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
             Full observation vector
           </p>
-          <pre className="overflow-x-auto rounded bg-zinc-950/80 p-2 font-mono text-[10px] text-zinc-400">
-            {JSON.stringify(observation, null, 2)}
-          </pre>
+          <ScrollArea orientation="horizontal" className="rounded bg-zinc-950/80">
+            <pre className="p-2 font-mono text-[10px] text-zinc-400">
+              {JSON.stringify(observation, null, 2)}
+            </pre>
+          </ScrollArea>
         </div>
         <div>
           <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
             Request payload
           </p>
-          <pre className="overflow-x-auto rounded bg-zinc-950/80 p-2 font-mono text-[10px] text-zinc-400">
-            {JSON.stringify({ observation: [...observation] }, null, 2)}
-          </pre>
+          <ScrollArea orientation="horizontal" className="rounded bg-zinc-950/80">
+            <pre className="p-2 font-mono text-[10px] text-zinc-400">
+              {JSON.stringify({ observation: [...observation] }, null, 2)}
+            </pre>
+          </ScrollArea>
         </div>
         <div>
           <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
             Raw response
           </p>
-          <pre className="overflow-x-auto rounded bg-zinc-950/80 p-2 font-mono text-[10px] text-zinc-400">
-            {lastPrediction
-              ? JSON.stringify(lastPrediction.result, null, 2)
-              : "No inference run yet."}
-          </pre>
+          <ScrollArea orientation="horizontal" className="rounded bg-zinc-950/80">
+            <pre className="p-2 font-mono text-[10px] text-zinc-400">
+              {lastPrediction
+                ? JSON.stringify(lastPrediction.result, null, 2)
+                : "No inference run yet."}
+            </pre>
+          </ScrollArea>
         </div>
         <div>
           <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
@@ -69,6 +78,6 @@ export function PolicyDeveloperDetails({
           </p>
         </div>
       </div>
-    </details>
+    </Disclosure>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { BootLogEntry } from "@/store/boot-store";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ export function BootLog({ entries }: { entries: BootLogEntry[] }) {
   }, [entries.length]);
 
   return (
-    <div className="boot-log" aria-live="polite">
+    <ScrollArea className="boot-log" viewportClassName="max-h-[114px]" aria-live="polite">
       {entries.length === 0 ? (
         <div className="boot-log-line">Awaiting boot sequence…</div>
       ) : (
@@ -41,6 +42,6 @@ export function BootLog({ entries }: { entries: BootLogEntry[] }) {
         ))
       )}
       <div ref={endRef} />
-    </div>
+    </ScrollArea>
   );
 }

@@ -36,10 +36,9 @@ export function SignalExecutionFeedPanel() {
         </p>
       ) : (
         // Fixed height: a row arrives on every tick, so the feed has to scroll
-        // inside the card. The scroll sits on Table's own container because that
-        // is what the sticky header sticks to.
-        <div className="h-[320px] px-4 pb-4 pt-1 [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-auto">
-          <Table className="dashboard-table-compact">
+        // inside the card.
+        <div className="h-[320px] px-4 pb-4 pt-1">
+          <Table className="dashboard-table-compact" containerClassName="h-full">
             <TableHeader className="sticky top-0 z-10 shadow-[0_1px_0_0_rgba(128,144,118,0.15)] [&_th]:bg-[#1a2826]!">
               <TableRow className="border-zinc-800 hover:bg-transparent">
                 <TableHead className="w-[64px] text-zinc-500">Time</TableHead>

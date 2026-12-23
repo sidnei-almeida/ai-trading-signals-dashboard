@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/ppo/policy.test.ts src/lib/data-freshness.test.ts src/lib/market-refresh.test.ts",
+    "test": "tsx --test src/lib/ppo/policy.test.ts src/lib/data-freshness.test.ts src/lib/market-refresh.test.ts src/lib/number-input.test.ts",
     "data:refresh": "tsx scripts/refresh-market-data.ts",
     "model:export": "python3 scripts/export-ppo-weights.py",
     "db:migrate": "tsx scripts/db-migrate.ts"

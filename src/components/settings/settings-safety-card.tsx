@@ -163,7 +163,7 @@ export function SettingsSafetyCard() {
             variant="serious"
             onClick={() => setGuardrails(guardrailsFromMode(strategyMode))}
           >
-            Reset guardrails to defaults
+            Reset guardrails
           </ControlButton>
           <div className="mt-1 rounded-md border border-red-500/15 bg-red-950/10 px-2.5 py-2">
             <p className="text-[10px] leading-snug text-zinc-500">

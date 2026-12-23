@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 
 import { BrandLogoMark } from "@/components/brand/brand-logo-mark";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Hint } from "@/components/ui/tooltip";
 import { getOperatingModeConfig, STRATEGY_MODE_ORDER } from "@/lib/operating-modes";
 import { useDashboardStore } from "@/store/dashboard-store";
 import type { StrategyMode } from "@/types/rl-trading";
@@ -136,38 +138,40 @@ export function AppSidebar() {
       </div>
 
       <nav className="sidebar-nav" aria-label="Primary">
-        {navGroups.map((group) => (
-          <div key={group.label} className="sidebar-nav-group">
-            <p className="sidebar-nav-group-label">{group.label}</p>
-            {group.items.map(({ href, label, icon: Icon, badge }) => {
-              const active = isNavActive(pathname, href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  data-tip={label}
-                  className={cn("sidebar-nav-item", active && "is-active")}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="sidebar-nav-icon">
-                    <Icon />
-                  </span>
-                  <span className="sidebar-nav-label">{label}</span>
-                  {badge ? (
-                    <span
-                      className={cn(
-                        "sidebar-nav-badge",
-                        badge.variant === "filled" ? "is-filled" : "is-outline",
-                      )}
+        <ScrollArea className="size-full">
+          {navGroups.map((group) => (
+            <div key={group.label} className="sidebar-nav-group">
+              <p className="sidebar-nav-group-label">{group.label}</p>
+              {group.items.map(({ href, label, icon: Icon, badge }) => {
+                const active = isNavActive(pathname, href);
+                return (
+                  <Hint key={href} text={label} side="right" enabled={collapsed}>
+                    <Link
+                      href={href}
+                      className={cn("sidebar-nav-item", active && "is-active")}
+                      aria-current={active ? "page" : undefined}
                     >
-                      {badge.text}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+                      <span className="sidebar-nav-icon">
+                        <Icon />
+                      </span>
+                      <span className="sidebar-nav-label">{label}</span>
+                      {badge ? (
+                        <span
+                          className={cn(
+                            "sidebar-nav-badge",
+                            badge.variant === "filled" ? "is-filled" : "is-outline",
+                          )}
+                        >
+                          {badge.text}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </Hint>
+                );
+              })}
+            </div>
+          ))}
+        </ScrollArea>
       </nav>
 
       <div className="sidebar-mode">
@@ -177,29 +181,31 @@ export function AppSidebar() {
             const active = strategyMode === mode;
             const fullLabel = getOperatingModeConfig(mode).label;
             return (
-              <button
-                key={mode}
-                type="button"
-                className={cn("sidebar-mode-btn", active && "is-active")}
-                onClick={() => onSelectMode(mode)}
-                aria-pressed={active}
-                title={fullLabel}
-              >
-                {MODE_ABBREV[mode]}
-              </button>
+              <Hint key={mode} text={fullLabel}>
+                <button
+                  type="button"
+                  className={cn("sidebar-mode-btn", active && "is-active")}
+                  onClick={() => onSelectMode(mode)}
+                  aria-pressed={active}
+                  aria-label={fullLabel}
+                >
+                  {MODE_ABBREV[mode]}
+                </button>
+              </Hint>
             );
           })}
         </div>
         <div className="sidebar-mode-collapsed">
-          <button
-            type="button"
-            className="sidebar-mode-icon-btn"
-            onClick={cycleMode}
-            title={`${modeConfig.label} — click to cycle`}
-            aria-label={`Operating mode: ${modeConfig.label}. Click to cycle.`}
-          >
-            <SlidersHorizontal className="size-[18px]" strokeWidth={1.75} />
-          </button>
+          <Hint text={`${modeConfig.label} — click to cycle`}>
+            <button
+              type="button"
+              className="sidebar-mode-icon-btn"
+              onClick={cycleMode}
+              aria-label={`Operating mode: ${modeConfig.label}. Click to cycle.`}
+            >
+              <SlidersHorizontal className="size-[18px]" strokeWidth={1.75} />
+            </button>
+          </Hint>
         </div>
       </div>
 

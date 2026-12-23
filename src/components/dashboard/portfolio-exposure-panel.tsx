@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Hint } from "@/components/ui/tooltip";
 
 const BAR_COLORS: Record<Ticker, string> = {
   AAPL: "#34d399",
@@ -41,14 +42,15 @@ function ExposureAllocationChart({ weights }: { weights: AllocationWeights }) {
               {ticker}
             </span>
             <div className="h-3.5 w-full overflow-hidden rounded-sm bg-zinc-800/75 pr-0.5">
-              <div
-                className="h-full rounded-sm transition-[width] duration-300 ease-out"
-                style={{
-                  width: `${widthPct}%`,
-                  backgroundColor: BAR_COLORS[ticker],
-                }}
-                title={`${ticker} ${formatPercentPlain(weight)}`}
-              />
+              <Hint text={`${ticker} ${formatPercentPlain(weight)}`}>
+                <div
+                  className="h-full rounded-sm transition-[width] duration-300 ease-out"
+                  style={{
+                    width: `${widthPct}%`,
+                    backgroundColor: BAR_COLORS[ticker],
+                  }}
+                />
+              </Hint>
             </div>
           </div>
         );

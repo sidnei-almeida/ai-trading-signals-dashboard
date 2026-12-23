@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Hint } from "@/components/ui/tooltip";
 
 export function PortfolioContributionSection() {
   const a = usePortfolioAnalytics();
@@ -295,22 +296,22 @@ function CorrelationHeatmap({
                 const { background, color } = correlationHeatmapCellStyle(row, col, value);
 
                 return (
-                  <div
-                    key={`${row}-${col}`}
-                    className="flex min-h-[44px] items-center justify-center rounded-sm border font-mono text-xs tabular-nums transition-colors"
-                    style={{
-                      background,
-                      color,
-                      borderColor: isDiagonal
-                        ? `${ASSET_COLORS[row]}55`
-                        : "rgba(63, 63, 70, 0.45)",
-                    }}
-                    title={`${row} ↔ ${col}: ${value.toFixed(3)}`}
-                  >
-                    <span className={isDiagonal ? "font-semibold" : "font-medium"}>
-                      {value.toFixed(2)}
-                    </span>
-                  </div>
+                  <Hint key={`${row}-${col}`} text={`${row} ↔ ${col}: ${value.toFixed(3)}`}>
+                    <div
+                      className="flex min-h-[44px] items-center justify-center rounded-sm border font-mono text-xs tabular-nums transition-colors"
+                      style={{
+                        background,
+                        color,
+                        borderColor: isDiagonal
+                          ? `${ASSET_COLORS[row]}55`
+                          : "rgba(63, 63, 70, 0.45)",
+                      }}
+                    >
+                      <span className={isDiagonal ? "font-semibold" : "font-medium"}>
+                        {value.toFixed(2)}
+                      </span>
+                    </div>
+                  </Hint>
                 );
               })}
             </Fragment>

@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Hint } from "@/components/ui/tooltip";
 
 const statusStyles: Record<string, string> = {
   pending: "border-zinc-600 text-zinc-400",
@@ -62,12 +63,12 @@ export function SimulatedExecutionQueuePanel({
           <TableRow className="border-zinc-800 hover:bg-transparent">
             <TableHead className="text-zinc-500">Ticker</TableHead>
             <TableHead className="text-right text-zinc-500">Current</TableHead>
-            <TableHead className="text-right text-zinc-500" title="Mode-adjusted target">
-              Target
-            </TableHead>
-            <TableHead className="text-right text-zinc-500" title="Raw PPO target">
-              PPO
-            </TableHead>
+            <Hint text="Mode-adjusted target">
+              <TableHead className="text-right text-zinc-500">Target</TableHead>
+            </Hint>
+            <Hint text="Raw PPO target">
+              <TableHead className="text-right text-zinc-500">PPO</TableHead>
+            </Hint>
             <TableHead className="text-right text-zinc-500">Delta</TableHead>
             <TableHead className="text-zinc-500">Action</TableHead>
             {showGuardrailColumn ? (

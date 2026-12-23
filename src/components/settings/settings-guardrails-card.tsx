@@ -3,7 +3,7 @@
 import { Panel } from "@/components/dashboard/panel";
 import { SettingRow } from "@/components/settings/settings-form";
 import { useDashboardStore } from "@/store/dashboard-store";
-import { Input } from "@/components/ui/input";
+import { NumberField } from "@/components/ui/number-field";
 import { Slider } from "@/components/ui/slider";
 
 function SummaryMetric({ label, value }: { label: string; value: string }) {
@@ -57,23 +57,21 @@ export function SettingsGuardrailsCard() {
           />
         </SettingRow>
         <SettingRow label="Cash reserve %" value={cash}>
-          <Input
-            type="number"
-            className="h-8 font-mono text-xs"
+          <NumberField
+            aria-label="Cash reserve"
+            min={0}
+            max={100}
             value={Math.round(guardrails.cashReservePct * 100)}
-            onChange={(e) =>
-              setGuardrails({ cashReservePct: Number(e.target.value) / 100 })
-            }
+            onValueChange={(v) => setGuardrails({ cashReservePct: v / 100 })}
           />
         </SettingRow>
         <SettingRow label="Concentration limit %" value={concentration}>
-          <Input
-            type="number"
-            className="h-8 font-mono text-xs"
+          <NumberField
+            aria-label="Concentration limit"
+            min={1}
+            max={100}
             value={Math.round(guardrails.concentrationLimit * 100)}
-            onChange={(e) =>
-              setGuardrails({ concentrationLimit: Number(e.target.value) / 100 })
-            }
+            onValueChange={(v) => setGuardrails({ concentrationLimit: v / 100 })}
           />
         </SettingRow>
       </div>
