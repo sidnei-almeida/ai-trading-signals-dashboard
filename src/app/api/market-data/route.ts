@@ -4,21 +4,23 @@ import { hasDatabase } from "@/lib/db/client";
 import {
   dataSourceFromLabel,
   getMarketBarsSummary,
-  loadMarketBars,
+  loadMarketCloses,
 } from "@/lib/db/market-repo";
 import { MARKET_DATA_MISSING_MESSAGE, RL_TICKERS } from "@/lib/constants";
-import { loadMarketData, type MarketDataPayload } from "@/lib/market-csv";
+import { loadMarketData, type MarketPricesPayload } from "@/lib/market-csv";
 
 /**
- * Bars for Market Watch. Served from Postgres once the dashboard boot has
+ * Daily closes for the replay and the portfolio analytics. Open, high, low and
+ * volume stay on the server: no screen shows them, and they were 80% of the
+ * download. Served from Postgres once the dashboard boot has
  * synced it; falls back to the CSV path when no database is configured or the
  * table is still empty.
  */
-async function loadPayload(): Promise<MarketDataPayload> {
+async function loadPayload(): Promise<MarketPricesPayload> {
   if (hasDatabase()) {
     try {
       const [rows, summary] = await Promise.all([
-        loadMarketBars(),
+        loadMarketCloses(),
         getMarketBarsSummary(),
       ]);
       if (rows.length > 0) {
@@ -33,7 +35,8 @@ async function loadPayload(): Promise<MarketDataPayload> {
       console.warn("[market-data] Postgres unavailable, falling back to CSV:", error);
     }
   }
-  return loadMarketData();
+  const csv = await loadMarketData();
+  return { ...csv, rows: csv.rows.map(({ date, prices }) => ({ date, prices })) };
 }
 
 export async function GET() {

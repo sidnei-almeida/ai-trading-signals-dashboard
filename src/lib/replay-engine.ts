@@ -1,5 +1,5 @@
 import { INITIAL_BALANCE, RL_TICKERS, TRANSACTION_COST } from "@/lib/constants";
-import type { MarketDataRow } from "@/lib/market-csv";
+import type { PriceRow } from "@/lib/market-csv";
 import type {
   AllocationWeights,
   DashboardData,
@@ -27,7 +27,7 @@ function equalAllocation(): AllocationWeights {
   return { AAPL: w, MSFT: w, GOOGL: w, AMZN: w, NVDA: w };
 }
 
-function pricesAtRow(row: MarketDataRow): Record<Ticker, number> {
+function pricesAtRow(row: PriceRow): Record<Ticker, number> {
   return { ...row.prices };
 }
 
@@ -58,7 +58,7 @@ function weightsFromPortfolio(
 
 /** Equal-weight buy & hold from first row close prices. */
 export function initBenchmarkShares(
-  rows: MarketDataRow[],
+  rows: PriceRow[],
   startingValue = INITIAL_BALANCE,
 ): Record<Ticker, number> {
   const first = rows[0];
@@ -75,7 +75,7 @@ export function initBenchmarkShares(
 
 /** Initialize paper portfolio with equal-weight holdings at replay start. */
 export function initPortfolioAtRow(
-  row: MarketDataRow,
+  row: PriceRow,
   startingCash = INITIAL_BALANCE,
 ): PortfolioState {
   const prices = pricesAtRow(row);
@@ -148,7 +148,7 @@ export function rebalanceToTargets(
 
 export function benchmarkValueAtRow(
   benchmarkShares: Record<Ticker, number>,
-  row: MarketDataRow,
+  row: PriceRow,
 ): number {
   return RL_TICKERS.reduce(
     (sum, t) => sum + benchmarkShares[t] * row.prices[t],
@@ -160,12 +160,12 @@ export class ReplayEngine {
   private index = 0;
   private portfolio: PortfolioState;
   private readonly benchmarkShares: Record<Ticker, number>;
-  readonly rows: MarketDataRow[];
+  readonly rows: PriceRow[];
   agentHistory: number[] = [];
   benchmarkHistory: number[] = [];
   priceHistory: DashboardData["price_history"] = [];
 
-  constructor(rows: MarketDataRow[], startingCash = INITIAL_BALANCE) {
+  constructor(rows: PriceRow[], startingCash = INITIAL_BALANCE) {
     this.rows = rows;
     this.benchmarkShares = initBenchmarkShares(rows, startingCash);
     this.portfolio =

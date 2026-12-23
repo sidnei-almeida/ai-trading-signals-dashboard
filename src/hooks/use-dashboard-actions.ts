@@ -8,6 +8,7 @@ import {
   portfolioMetrics,
 } from "@/lib/dashboard-math";
 import {
+  clearMarketDataCache,
   fetchDashboardDataBff,
   fetchHealthBff,
   fetchPredictBff,
@@ -31,6 +32,7 @@ export function useDashboardActions() {
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
+    clearMarketDataCache();
     try {
       const [health, dashboard] = await Promise.all([
         fetchHealthBff(),

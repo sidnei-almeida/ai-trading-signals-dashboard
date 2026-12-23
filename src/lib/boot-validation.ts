@@ -1,8 +1,8 @@
 import { RL_TICKERS } from "@/lib/constants";
-import type { MarketDataPayload } from "@/lib/market-csv";
+import type { MarketPricesPayload } from "@/lib/market-csv";
 import type { DashboardData, Ticker } from "@/types/rl-trading";
 
-export function validateMarketPayload(payload: MarketDataPayload): void {
+export function validateMarketPayload(payload: MarketPricesPayload): void {
   if (!payload.rows.length) {
     throw new Error(
       "Historical market data not found. Run npm run data:refresh or verify MARKET_DATA_SP500_CSV_URL.",

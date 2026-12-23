@@ -27,9 +27,13 @@ export interface OhlcvBar {
   volume: number;
 }
 
-export interface MarketDataRow {
+/** One trading day of closes: all the browser and the backtest need. */
+export interface PriceRow {
   date: string;
   prices: Record<Ticker, number>;
+}
+
+export interface MarketDataRow extends PriceRow {
   ohlcv: Record<Ticker, OhlcvBar>;
 }
 
@@ -41,6 +45,11 @@ export interface MarketDataPayload {
   tickers: Ticker[];
   rows: MarketDataRow[];
 }
+
+/** What `GET /api/market-data` returns. */
+export type MarketPricesPayload = Omit<MarketDataPayload, "rows"> & {
+  rows: PriceRow[];
+};
 
 function normalizeHeader(header: string): string {
   return header.trim().toLowerCase();

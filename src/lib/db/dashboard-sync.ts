@@ -12,8 +12,8 @@ import {
   loadMarketCloses,
   seedMarketBars,
 } from "@/lib/db/market-repo";
-import { loadMarketData } from "@/lib/market-csv";
-import { runPpoBacktest, type BacktestBar } from "@/lib/ppo/backtest";
+import { loadMarketData, type PriceRow } from "@/lib/market-csv";
+import { runPpoBacktest } from "@/lib/ppo/backtest";
 import { PPO_MODEL_INFO } from "@/lib/ppo/policy";
 import type { DashboardData, DataSource } from "@/types/rl-trading";
 
@@ -31,7 +31,7 @@ export interface DashboardSyncResult {
 
 /** About a thousand policy evaluations, so cheap enough not to store. */
 function outOfSampleBacktest(
-  bars: BacktestBar[],
+  bars: PriceRow[],
   startingCash: number,
 ): DashboardData["out_of_sample"] {
   const start = firstUnseenIndex(bars.map((bar) => bar.date));
@@ -48,7 +48,7 @@ function toDashboardData(params: {
   dataSource: DataSource;
   startingCash: number;
   transactionCost: number;
-  bars: BacktestBar[];
+  bars: PriceRow[];
   agentHistory: number[];
   benchmarkHistory: number[];
   currentAllocation: DashboardData["current_allocation"];

@@ -292,7 +292,7 @@ The browser calls same-origin routes; all model and data work happens server-sid
 | `GET /api/dashboard-data` | Serves the PPO backtest from Postgres, computing it when prices changed |
 | `GET /api/health` | Policy self-test plus Postgres reachability and bar count |
 | `POST /api/predict` | PPO inference for one 11-dim observation |
-| `GET /api/market-data` | OHLCV bars for Market Watch, from Postgres |
+| `GET /api/market-data` | Daily closes for the replay and analytics, from Postgres |
 
 `POST /api/predict` takes `{ "observation": [cash, ...5 share counts, ...5 prices] }` and returns `raw_action` (policy logits), `allocations` (softmax weights), and the critic `value`. Shares, prices and outputs follow the app's ticker order: AAPL, MSFT, GOOGL, AMZN, NVDA.
 

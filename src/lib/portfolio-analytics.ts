@@ -1,7 +1,7 @@
 import { RL_TICKERS } from "@/lib/constants";
 import { computeReturn } from "@/lib/format";
 import type { AllocationWeights, Ticker } from "@/types/rl-trading";
-import type { MarketDataRow } from "@/lib/market-csv";
+import type { PriceRow } from "@/lib/market-csv";
 
 export interface DrawdownPoint {
   index: number;
@@ -225,13 +225,13 @@ export function pearsonCorrelation(a: number[], b: number[]): number {
   return Math.max(-1, Math.min(1, num / den));
 }
 
-export function calculateTickerReturnSeries(rows: MarketDataRow[], ticker: Ticker): number[] {
+export function calculateTickerReturnSeries(rows: PriceRow[], ticker: Ticker): number[] {
   const prices = rows.map((r) => r.prices[ticker]);
   return calculateReturnSeries(prices);
 }
 
 export function calculateCorrelationMatrix(
-  rows: MarketDataRow[],
+  rows: PriceRow[],
 ): Record<Ticker, Record<Ticker, number>> {
   const series = Object.fromEntries(
     RL_TICKERS.map((t) => [t, calculateTickerReturnSeries(rows, t)]),
@@ -248,7 +248,7 @@ export function calculateCorrelationMatrix(
 }
 
 export function calculateTickerReturns(
-  rows: MarketDataRow[],
+  rows: PriceRow[],
   startIndex: number,
   endIndex: number,
   currentWeights: AllocationWeights,

@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 
 import { getSql } from "@/lib/db/client";
 import { RL_TICKERS } from "@/lib/constants";
-import type { BacktestBar } from "@/lib/ppo/backtest";
+import type { PriceRow } from "@/lib/market-csv";
 import type { AllocationWeights, DataSource } from "@/types/rl-trading";
 
 /** Points per statement — keeps each HTTP request to Neon a sane size. */
@@ -56,7 +56,7 @@ export function backtestFingerprint(parts: {
   dataSource: string;
   startingCash: number;
   transactionCost: number;
-  bars: BacktestBar[];
+  bars: PriceRow[];
 }): string {
   // Hash the prices, not just the date range: a dividend rescales the history
   // without adding or removing a single bar.

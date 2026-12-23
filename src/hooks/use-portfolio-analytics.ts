@@ -27,7 +27,7 @@ import {
 } from "@/lib/portfolio-analytics";
 import { getOperatingModeConfig } from "@/lib/operating-modes";
 import type { HistoricalChartSnapshot } from "@/types/rl-trading";
-import type { MarketDataRow } from "@/lib/market-csv";
+import type { PriceRow } from "@/lib/market-csv";
 import { useDashboardStore } from "@/store/dashboard-store";
 
 export type PortfolioAnalyticsResult =
@@ -35,7 +35,7 @@ export type PortfolioAnalyticsResult =
   | {
       ready: true;
       marketError: string | null;
-      marketRows: MarketDataRow[];
+      marketRows: PriceRow[];
       historical: HistoricalChartSnapshot;
       liveReplayPoints: ReturnType<typeof useDashboardStore.getState>["liveReplayPoints"];
       resolved: ReturnType<typeof resolveFromDashboard>;
@@ -86,7 +86,7 @@ export function usePortfolioAnalyticsInternal(): PortfolioAnalyticsResult {
   const lastPrediction = useDashboardStore((s) => s.lastPrediction);
   const strategyMode = useDashboardStore((s) => s.strategyMode);
   const activityLog = useDashboardStore((s) => s.activityLog);
-  const [marketRows, setMarketRows] = useState<MarketDataRow[]>([]);
+  const [marketRows, setMarketRows] = useState<PriceRow[]>([]);
   const [marketError, setMarketError] = useState<string | null>(null);
 
   useEffect(() => {
