@@ -40,7 +40,7 @@ export function LimitUtilizationPanel() {
           {formatAllocation(kpis.riskUtilization)}
         </p>
       </div>
-      <div className="flex flex-1 flex-col justify-center gap-3">
+      <div className="flex grow flex-col justify-evenly gap-3">
         {metrics.map((row) => (
           <div key={row.id}>
             <div className="mb-1 flex justify-between text-[10px]">

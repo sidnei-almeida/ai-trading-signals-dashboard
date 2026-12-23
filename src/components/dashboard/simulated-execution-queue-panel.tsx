@@ -58,7 +58,7 @@ export function SimulatedExecutionQueuePanel({
       className="h-full min-h-[240px]"
       bodyClassName="flex min-h-0 flex-col gap-2 p-4 pt-3"
     >
-      <Table className="dashboard-table-compact min-h-0 flex-1">
+      <Table fill className="dashboard-table-compact">
         <TableHeader>
           <TableRow className="border-zinc-800 hover:bg-transparent">
             <TableHead className="text-zinc-500">Ticker</TableHead>

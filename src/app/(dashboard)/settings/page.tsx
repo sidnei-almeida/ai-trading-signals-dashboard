@@ -33,7 +33,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex grow flex-col gap-4">
       <header>
         <h2 className="text-sm font-semibold text-zinc-100">Settings</h2>
         <p className="text-[11px] text-zinc-500">
@@ -41,13 +41,13 @@ export default function SettingsPage() {
         </p>
       </header>
 
-      <div className="grid items-stretch gap-4 lg:grid-cols-[1.1fr_1.3fr_1.1fr]">
+      <div className="grid grow items-stretch gap-4 lg:grid-cols-[1.1fr_1.3fr_1.1fr]">
         <SettingsOperatingModeCard onModeChange={onModeChange} />
         <SettingsGuardrailsCard />
         <SettingsApiSessionCard />
       </div>
 
-      <div className="grid items-stretch gap-4 lg:grid-cols-3">
+      <div className="grid grow items-stretch gap-4 lg:grid-cols-3">
         <SettingsReplayDataCard />
         <SettingsAgentRuntimeCard />
         <SettingsSafetyCard />

@@ -1,12 +1,12 @@
 "use client";
 
 import { Panel } from "@/components/dashboard/panel";
+import { WeightBars } from "@/components/dashboard/weight-bars";
 import { RL_TICKERS } from "@/lib/constants";
 import { topWeightedTicker } from "@/lib/dashboard-math";
 import { usePortfolioAnalytics } from "@/hooks/use-portfolio-analytics";
 import { formatAllocation, formatCurrency, formatPercentPlain } from "@/lib/format";
 import { targetToWeights } from "@/lib/signal-engine";
-import type { AllocationWeights, Ticker } from "@/types/rl-trading";
 import {
   Table,
   TableBody,
@@ -16,48 +16,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-
-const BAR_COLORS: Record<Ticker, string> = {
-  AAPL: "#34d399",
-  MSFT: "#60a5fa",
-  GOOGL: "#fbbf24",
-  AMZN: "#f87171",
-  NVDA: "#a78bfa",
-};
-
-function AllocationBreakdownChart({ weights }: { weights: AllocationWeights }) {
-  return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col justify-evenly">
-      {RL_TICKERS.map((ticker) => {
-        const weight = weights[ticker] ?? 0;
-        const widthPct = Math.min(100, Math.max(0, weight * 100));
-
-        return (
-          <div
-            key={ticker}
-            className="grid w-full grid-cols-[48px_minmax(0,1fr)_58px] items-center gap-2"
-          >
-            <span className="font-mono text-[11px] font-medium leading-none text-zinc-300">
-              {ticker}
-            </span>
-            <div className="h-4 w-full overflow-hidden rounded-sm bg-zinc-800/70">
-              <div
-                className="h-full rounded-sm transition-[width] duration-300 ease-out"
-                style={{
-                  width: `${widthPct}%`,
-                  backgroundColor: BAR_COLORS[ticker],
-                }}
-              />
-            </div>
-            <span className="text-right font-mono text-xs font-medium tabular-nums text-zinc-200">
-              {formatAllocation(weight)}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 export function PortfolioExposureRow() {
   const a = usePortfolioAnalytics();
@@ -69,8 +27,8 @@ export function PortfolioExposureRow() {
 
   return (
     <div className="grid items-stretch gap-5 lg:grid-cols-3">
-      <Panel title="Current Exposure" subtitle="Simulated holdings · latest bar">
-        <Table className="dashboard-table-compact">
+      <Panel title="Current Exposure" subtitle="Simulated holdings · latest bar" bodyClassName="flex flex-col">
+        <Table fill className="dashboard-table-compact">
           <TableHeader>
             <TableRow className="border-zinc-800 hover:bg-transparent">
               <TableHead className="text-zinc-500">Asset</TableHead>
@@ -116,9 +74,7 @@ export function PortfolioExposureRow() {
         className="h-full"
         bodyClassName="flex h-full min-h-0 flex-col gap-3"
       >
-        <div className="flex min-h-[220px] flex-1 flex-col">
-          <AllocationBreakdownChart weights={targetWeights} />
-        </div>
+        <WeightBars weights={targetWeights} className="min-h-[200px]" />
         <div className="grid shrink-0 grid-cols-2 gap-x-3 gap-y-1 border-t border-zinc-800/60 pt-2.5 text-[10px] text-zinc-500 sm:grid-cols-4">
           <span>
             Top weight:{" "}
@@ -155,7 +111,7 @@ export function PortfolioExposureRow() {
         </div>
       </Panel>
 
-      <Panel title="Allocation Drift" subtitle="Current vs mode-adjusted PPO target">
+      <Panel title="Allocation Drift" subtitle="Current vs mode-adjusted PPO target" bodyClassName="flex flex-col">
         <div className="mb-2 text-[10px] text-zinc-500">
           Overweight:{" "}
           <span className="text-zinc-300">
@@ -167,7 +123,7 @@ export function PortfolioExposureRow() {
             {underweight.ticker} ({formatAllocation(underweight.delta)})
           </span>
         </div>
-        <Table className="dashboard-table-compact">
+        <Table fill className="dashboard-table-compact">
           <TableHeader>
             <TableRow className="border-zinc-800 hover:bg-transparent">
               <TableHead className="text-zinc-500">Asset</TableHead>

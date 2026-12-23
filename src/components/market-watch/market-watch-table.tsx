@@ -37,7 +37,7 @@ export function MarketWatchTable({
   showDelta?: boolean;
 }) {
   return (
-    <Table className={tableClass}>
+    <Table fill className={tableClass}>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="w-[11%] text-left text-zinc-500">Ticker</TableHead>

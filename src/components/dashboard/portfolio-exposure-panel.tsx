@@ -28,7 +28,7 @@ const BAR_COLORS: Record<Ticker, string> = {
 
 function ExposureAllocationChart({ weights }: { weights: AllocationWeights }) {
   return (
-    <div className="flex h-full w-full min-h-0 flex-col justify-center gap-2.5">
+    <div className="flex h-full w-full min-h-0 flex-col justify-evenly gap-1.5">
       {RL_TICKERS.map((ticker) => {
         const weight = weights[ticker] ?? 0;
         const widthPct = Math.min(100, Math.max(0, weight * 100));
@@ -97,7 +97,7 @@ export function PortfolioExposurePanel() {
 
       {/* Table */}
       <div className="flex min-h-0 flex-[5] flex-col border-t border-zinc-800/60 pt-3">
-        <Table className="dashboard-table-compact">
+        <Table fill className="dashboard-table-compact">
           <TableHeader>
             <TableRow className="border-zinc-800 hover:bg-transparent">
               <TableHead className="text-zinc-500">Asset</TableHead>
@@ -134,15 +134,15 @@ export function PortfolioExposurePanel() {
       </div>
 
       {/* Footer summary */}
-      <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-zinc-800/50 pt-2 text-[10px] text-zinc-500">
-        <span className="text-left">
+      <div className="flex shrink-0 flex-wrap justify-between gap-x-2 gap-y-1 border-t border-zinc-800/50 pt-2 text-[10px] text-zinc-500">
+        <span>
           Top weight: <span className="text-zinc-300">{top.ticker}</span>
         </span>
-        <span className="text-center">
+        <span>
           Cash:{" "}
           <span className="font-mono text-zinc-300">{formatPercentPlain(cashWeight)}</span>
         </span>
-        <span className="text-right">
+        <span>
           Concentration:{" "}
           <span
             className={

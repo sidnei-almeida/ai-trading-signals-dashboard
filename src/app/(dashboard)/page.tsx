@@ -9,14 +9,14 @@ import { SimulatedExecutionQueuePanel } from "@/components/dashboard/simulated-e
 
 export default function OverviewPage() {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex grow flex-col gap-5">
       <p className="text-[11px] text-zinc-500">
         Paper portfolio analytics · Yahoo Finance daily prices · Buy &amp; Hold benchmark ·
         not investment advice
       </p>
       <KpiStrip />
 
-      <div className="grid min-h-[340px] grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,45fr)_minmax(0,33fr)_minmax(0,22fr)]">
+      <div className="grid min-h-[340px] grow grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,45fr)_minmax(0,33fr)_minmax(0,22fr)]">
         <PerformancePanel />
         <AiSignalEnginePanel />
         <PortfolioExposurePanel />

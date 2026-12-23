@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricTile } from "@/components/dashboard/metric-tile";
 import { Panel } from "@/components/dashboard/panel";
 import {
   INFERENCE_ENDPOINT,
@@ -10,30 +11,6 @@ import {
 import { useDashboardStore } from "@/store/dashboard-store";
 import { cn } from "@/lib/utils";
 import { Hint } from "@/components/ui/tooltip";
-
-function GridItem({
-  label,
-  value,
-  valueClassName,
-}: {
-  label: string;
-  value: string;
-  valueClassName?: string;
-}) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[10px] text-zinc-500">{label}</dt>
-      <dd
-        className={cn(
-          "mt-0.5 break-all font-mono text-[10px] leading-snug text-zinc-300",
-          valueClassName,
-        )}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
 
 export function PolicyDiagnosticsCard() {
   const lastPrediction = useDashboardStore((s) => s.lastPrediction);
@@ -83,20 +60,24 @@ export function PolicyDiagnosticsCard() {
         </div>
       </div>
 
-      <dl className="grid flex-1 grid-cols-2 content-start gap-x-4 gap-y-3">
-        <GridItem label="Endpoint" value={`POST ${INFERENCE_ENDPOINT}`} />
-        <GridItem label="Runtime" value={INFERENCE_RUNTIME_LABEL} />
-        <GridItem
+      <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+        <MetricTile label="Endpoint" value={`POST ${INFERENCE_ENDPOINT}`} />
+        <MetricTile label="Runtime" value={INFERENCE_RUNTIME_LABEL} />
+        <MetricTile
           label="Observation dim"
           value={String(POLICY_MODEL_INFO.observationDim)}
         />
-        <GridItem label="Universe size" value={String(RL_TICKERS.length)} />
-        <GridItem label="Payload type" value="application/json" />
-        <GridItem label="Response source" value={source} />
-        <GridItem label="Envelope" value={lastPrediction?.source ?? "—"} />
-      </dl>
+        <MetricTile label="Universe size" value={String(RL_TICKERS.length)} />
+        <MetricTile label="Payload type" value="application/json" />
+        <MetricTile label="Response source" value={source} />
+        <MetricTile
+          className="col-span-2"
+          label="Envelope"
+          value={lastPrediction?.source ?? "—"}
+        />
+      </div>
 
-      <p className="mt-auto border-t border-zinc-800/60 pt-2 text-[10px] leading-snug text-zinc-600">
+      <p className="border-t border-zinc-800/60 pt-2 text-[10px] leading-snug text-zinc-600">
         Diagnostics reflect the latest policy inference request.
       </p>
     </Panel>

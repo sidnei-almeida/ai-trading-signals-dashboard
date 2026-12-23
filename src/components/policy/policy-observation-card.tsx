@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricTile } from "@/components/dashboard/metric-tile";
 import { Panel } from "@/components/dashboard/panel";
 import { Disclosure } from "@/components/ui/disclosure";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -54,45 +55,29 @@ export function PolicyObservationCard({
     <Panel
       title="Observation Snapshot"
       subtitle="Structured input · POST /predict"
-      bodyClassName="flex flex-col gap-3 p-3"
+      bodyClassName="flex flex-col justify-between gap-3 p-3"
     >
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
-        <div>
-          <dt className="text-zinc-500">Cash balance</dt>
-          <dd className="font-mono text-zinc-100">{formatCurrency(cash)}</dd>
-        </div>
-        <div>
-          <dt className="text-zinc-500">Total shares</dt>
-          <dd className="font-mono text-zinc-100">{formatNumber(totalShares)}</dd>
-        </div>
-        <div>
-          <dt className="text-zinc-500">Observation length</dt>
-          <dd className="font-mono text-zinc-200">{observation.length}</dd>
-        </div>
-        <div>
-          <dt className="text-zinc-500">Request body</dt>
-          <dd className={requestReady ? "text-emerald-400/90" : "text-amber-400/90"}>
-            {requestReady ? "Ready" : "Incomplete"}
-          </dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-zinc-500">Last updated</dt>
-          <dd className="font-mono text-[10px] text-zinc-400">
-            {updatedAt ? new Date(updatedAt).toLocaleString() : "—"}
-          </dd>
-        </div>
-      </dl>
+      <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+        <MetricTile label="Cash balance" value={formatCurrency(cash)} />
+        <MetricTile label="Total shares" value={formatNumber(totalShares)} />
+        <MetricTile
+          label="Request body"
+          value={`${requestReady ? "Ready" : "Incomplete"} · ${observation.length} values`}
+          tone={requestReady ? "text-emerald-400/90" : "text-amber-400/90"}
+        />
+        <MetricTile
+          label="Last updated"
+          value={updatedAt ? new Date(updatedAt).toLocaleString() : "—"}
+        />
+      </div>
 
-      <div>
+      <div className="flex grow flex-col">
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Latest prices
         </p>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+        <div className="grid grow auto-rows-fr grid-cols-3 gap-2 sm:grid-cols-5">
           {RL_TICKERS.map((ticker) => (
-            <div key={ticker} className="flex justify-between gap-2">
-              <span className="font-mono text-zinc-500">{ticker}</span>
-              <span className="font-mono text-zinc-200">{formatCurrency(prices[ticker])}</span>
-            </div>
+            <MetricTile key={ticker} label={ticker} value={formatCurrency(prices[ticker])} />
           ))}
         </div>
       </div>

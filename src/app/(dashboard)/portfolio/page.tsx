@@ -45,7 +45,7 @@ function PortfolioPageContent() {
 export default function PortfolioPage() {
   return (
     <PortfolioAnalyticsProvider>
-      <div className="flex flex-col gap-5">
+      <div className="flex grow flex-col gap-5">
         <PortfolioPageContent />
       </div>
     </PortfolioAnalyticsProvider>

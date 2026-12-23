@@ -10,7 +10,7 @@ import { RiskKpiStrip } from "@/components/risk/risk-kpi-strip";
 
 export default function RiskControlsPage() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex grow flex-col gap-3">
       <header>
         <h2 className="text-sm font-semibold text-zinc-100">Risk Controls</h2>
         <p className="text-[11px] text-zinc-500">
@@ -21,7 +21,7 @@ export default function RiskControlsPage() {
 
       <RiskKpiStrip />
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-3">
+      <div className="grid grow items-stretch gap-3 lg:grid-cols-3">
         <GuardrailStatusPanel />
         <ExposureByAssetPanel />
         <RebalanceRiskReviewPanel />

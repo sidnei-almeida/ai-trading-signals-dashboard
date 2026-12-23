@@ -59,7 +59,7 @@ function ControlButton({
       size="sm"
       variant="outline"
       className={cn(
-        "h-8 w-full justify-start text-xs",
+        "h-auto max-h-12 min-h-8 w-full grow justify-start text-xs",
         variant === "standard" && "border-zinc-700/80 hover:bg-zinc-800/50",
         variant === "destructive" &&
           "border-red-500/40 bg-red-950/15 text-red-300/95 hover:bg-red-950/35",
@@ -174,7 +174,7 @@ export function SettingsSafetyCard() {
         </div>
       </div>
 
-      <div className="mt-auto border-t border-zinc-800/70 pt-2.5">
+      <div className="border-t border-zinc-800/70 pt-2.5">
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Reset impact
         </p>

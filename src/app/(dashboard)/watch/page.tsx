@@ -9,7 +9,7 @@ import { SignalBreakdownPanel } from "@/components/market-watch/signal-breakdown
 
 export default function MarketWatchPage() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex grow flex-col gap-3">
       <header>
         <h2 className="text-sm font-semibold text-zinc-100">Market Watch</h2>
         <p className="text-[11px] text-zinc-500">
@@ -24,7 +24,7 @@ export default function MarketWatchPage() {
         <MarketSummaryPanel />
       </div>
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
+      <div className="grid grow items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
         <PriceTrendPanel />
         <SignalBreakdownPanel />
       </div>

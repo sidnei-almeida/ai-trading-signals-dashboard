@@ -5,22 +5,29 @@ import * as React from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 
-/** Set a height in `containerClassName` to scroll the rows under the header. */
+/**
+ * `fill` spreads the rows over the height left in a flex column. A height in
+ * `containerClassName` scrolls the rows under the header instead.
+ */
 function Table({
   className,
   containerClassName,
+  fill = false,
   ...props
-}: React.ComponentProps<"table"> & { containerClassName?: string }) {
+}: React.ComponentProps<"table"> & {
+  containerClassName?: string
+  fill?: boolean
+}) {
   return (
     <ScrollArea
       data-slot="table-container"
       orientation={containerClassName ? "both" : "horizontal"}
-      className={cn("w-full", containerClassName)}
-      viewportClassName="[&>div]:table!"
+      className={cn("w-full", fill && "grow", containerClassName)}
+      viewportClassName={cn("[&>div]:table!", fill && "[&>div]:h-full")}
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-sm", fill && "h-full", className)}
         {...props}
       />
     </ScrollArea>

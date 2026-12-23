@@ -36,7 +36,7 @@ export function ExposureByAssetPanel() {
       title="Exposure by Asset"
       subtitle="Current vs target · limit utilization"
       className="h-full"
-      bodyClassName="p-3"
+      bodyClassName="flex flex-col p-3"
     >
       <div className="mb-2 grid grid-cols-[44px_1fr_1fr_1fr_52px] gap-2 text-[10px] uppercase tracking-wide text-zinc-500">
         <span>Asset</span>
@@ -45,7 +45,7 @@ export function ExposureByAssetPanel() {
         <span className="text-right">Limit</span>
         <span className="text-right">Status</span>
       </div>
-      <div className="space-y-2.5">
+      <div className="flex grow flex-col justify-around gap-2.5">
         {exposureRows.map((row) => (
           <div key={row.ticker} className="space-y-1">
             <div className="grid grid-cols-[44px_1fr_1fr_1fr_52px] items-center gap-2 text-[11px]">

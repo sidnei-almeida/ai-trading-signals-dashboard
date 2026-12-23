@@ -61,17 +61,19 @@ export function PortfolioMainRow() {
             </span>
           </span>
         </div>
-        <div className="min-h-[320px] flex-1">
-          <PerformanceChart
-            historical={view.chart}
-            liveReplay={view.live}
-            className="h-full min-h-[300px]"
-          />
-        </div>
+        <PerformanceChart
+          historical={view.chart}
+          liveReplay={view.live}
+          className="min-h-[340px]"
+        />
       </Panel>
 
-      <Panel title="Performance Summary" subtitle="Paper portfolio analytics">
-        <dl className="space-y-2.5 text-[11px]">
+      <Panel
+        title="Performance Summary"
+        subtitle="Paper portfolio analytics"
+        bodyClassName="flex flex-col"
+      >
+        <dl className="flex grow flex-col text-[11px]">
           <SummaryRow label="Starting value" value={formatCurrency(a.startValue)} />
           <SummaryRow label="Ending value" value={formatCurrency(a.endValue)} />
           <SummaryRow label="Total return" value={formatPercent(a.agentReturn)} />
@@ -107,7 +109,7 @@ function SummaryRow({
   tone?: string;
 }) {
   return (
-    <div className="flex justify-between gap-2">
+    <div className="flex grow items-center justify-between gap-2 border-b border-zinc-800/60 py-1.5 last:border-b-0">
       <dt className="text-zinc-500">{label}</dt>
       <dd className={`font-mono text-zinc-200 ${tone ?? ""}`}>{value}</dd>
     </div>

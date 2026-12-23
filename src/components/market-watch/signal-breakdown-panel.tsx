@@ -78,7 +78,7 @@ export function SignalBreakdownPanel() {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-evenly gap-2">
         {sorted.map((row) => (
           <DeltaRow
             key={row.ticker}

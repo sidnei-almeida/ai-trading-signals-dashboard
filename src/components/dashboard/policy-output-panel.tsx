@@ -1,6 +1,8 @@
 "use client";
 
 import { Panel } from "@/components/dashboard/panel";
+import { WeightBars } from "@/components/dashboard/weight-bars";
+import { targetToWeights } from "@/lib/signal-engine";
 import { ASSET_COLORS } from "@/lib/asset-colors";
 import { POLICY_MODEL_INFO, RL_TICKERS } from "@/lib/constants";
 import { concentrationScore } from "@/lib/format";
@@ -75,24 +77,11 @@ export function PolicyOutputPanel() {
         </p>
       </div>
 
-      <div>
+      <div className="flex grow flex-col">
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Target allocations
         </p>
-        <ul className="space-y-1">
-          {RL_TICKERS.map((ticker, i) => (
-            <li key={ticker} className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-mono font-medium" style={{ color: ASSET_COLORS[ticker] }}>
-                {ticker}
-              </span>
-              <span
-                className={`font-mono tabular-nums ${i === topIdx ? "font-semibold text-amber-400/95" : "text-zinc-200"}`}
-              >
-                {formatAllocation(allocations[i])}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <WeightBars weights={targetToWeights(allocations)} />
       </div>
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-zinc-800/70 pt-2.5 sm:grid-cols-4">
@@ -122,7 +111,7 @@ export function PolicyOutputPanel() {
         </div>
       </div>
 
-      <div className="mt-auto border-t border-zinc-800/70 pt-2.5">
+      <div className="border-t border-zinc-800/70 pt-2.5">
         <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Interpretation
         </p>

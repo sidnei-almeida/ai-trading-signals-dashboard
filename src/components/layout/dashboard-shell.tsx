@@ -20,13 +20,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopbar />
-        {/* scroll-pt matches main's padding, so a page change lands at the very top. */}
+        {/* scroll-pt matches main's padding, so a page change lands at the very top.
+            The column lets a short page grow to the bottom of the window. */}
         <ScrollArea
           orientation="both"
           className="min-h-0 flex-1"
-          viewportClassName="scroll-pt-5"
+          viewportClassName="scroll-pt-5 [&>div]:flex! [&>div]:min-h-full [&>div]:flex-col"
         >
-          <main className="p-5">{children}</main>
+          <main className="flex grow flex-col p-5">{children}</main>
         </ScrollArea>
       </div>
     </div>

@@ -36,7 +36,7 @@ export function PortfolioKpiStrip() {
   if (!a.ready) return null;
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-8">
       <Kpi label="Portfolio Value" value={formatCurrency(a.portfolioValue)} />
       <Kpi
         label="Agent Return"

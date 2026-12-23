@@ -33,9 +33,9 @@ function Label({ className, children }: { className?: string; children: React.Re
 
 export function SpecLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-2 text-[11px]">
+    <span className="flex justify-between gap-2 text-[11px]">
       <span className="text-zinc-500">{label}</span>
       <span className="font-mono text-zinc-200">{value}</span>
-    </div>
+    </span>
   );
 }

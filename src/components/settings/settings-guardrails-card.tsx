@@ -1,19 +1,11 @@
 "use client";
 
 import { Panel } from "@/components/dashboard/panel";
+import { MetricTile } from "@/components/dashboard/metric-tile";
 import { SettingRow } from "@/components/settings/settings-form";
 import { useDashboardStore } from "@/store/dashboard-store";
 import { NumberField } from "@/components/ui/number-field";
 import { Slider } from "@/components/ui/slider";
-
-function SummaryMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-zinc-800/60 bg-zinc-950/50 px-2.5 py-2">
-      <p className="text-[10px] text-zinc-500">{label}</p>
-      <p className="mt-0.5 font-mono text-sm font-medium text-zinc-200">{value}</p>
-    </div>
-  );
-}
 
 export function SettingsGuardrailsCard() {
   const { guardrails, setGuardrails } = useDashboardStore();
@@ -35,7 +27,7 @@ export function SettingsGuardrailsCard() {
         constrain simulated rebalancing and risk exposure.
       </p>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grow content-evenly gap-3 sm:grid-cols-2">
         <SettingRow label="Max single-asset allocation" value={maxAsset}>
           <Slider
             min={10}
@@ -76,15 +68,15 @@ export function SettingsGuardrailsCard() {
         </SettingRow>
       </div>
 
-      <div className="mt-auto border-t border-zinc-800/70 pt-3">
+      <div className="flex grow flex-col border-t border-zinc-800/70 pt-3">
         <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Active limits
         </p>
-        <div className="grid grid-cols-2 gap-2">
-          <SummaryMetric label="Max single asset" value={maxAsset} />
-          <SummaryMetric label="Max rebalance step" value={maxStep} />
-          <SummaryMetric label="Cash reserve" value={cash} />
-          <SummaryMetric label="Concentration limit" value={concentration} />
+        <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+          <MetricTile label="Max single asset" value={maxAsset} />
+          <MetricTile label="Max rebalance step" value={maxStep} />
+          <MetricTile label="Cash reserve" value={cash} />
+          <MetricTile label="Concentration limit" value={concentration} />
         </div>
       </div>
     </Panel>

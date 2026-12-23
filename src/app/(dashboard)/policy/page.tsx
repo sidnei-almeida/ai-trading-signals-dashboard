@@ -21,7 +21,7 @@ export default function PolicyInferencePage() {
   const observation = buildObservationFromDashboard(dashboard, settings.startingCash * 0.1);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex grow flex-col gap-3">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-zinc-100">Policy Inference</h2>
@@ -31,12 +31,12 @@ export default function PolicyInferencePage() {
         </div>
       </header>
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-2">
+      <div className="grid grow items-stretch gap-3 lg:grid-cols-2">
         <PolicyModelInfoCard onRunInference={() => void runInference()} />
         <PolicyObservationCard observation={observation} />
       </div>
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
+      <div className="grid grow items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
         <PolicyOutputPanel />
         <PolicyDiagnosticsCard />
       </div>

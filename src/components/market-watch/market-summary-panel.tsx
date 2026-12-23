@@ -48,7 +48,7 @@ export function MarketSummaryPanel() {
       title="Market Summary"
       subtitle="Leaderboard · replay bar"
       className="h-full"
-      bodyClassName="p-3"
+      bodyClassName="flex flex-col p-3"
     >
       <SummaryRow
         label="Strongest move"

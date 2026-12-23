@@ -41,13 +41,13 @@ function KpiCell({
 }
 
 export function KpiStrip() {
-  const { dashboard, agentState, strategyMode } = useDashboardStore();
+  const { dashboard, strategyMode } = useDashboardStore();
   const data = dashboard?.data;
   const resolved = useResolvedTargets();
 
   if (!data || !resolved) {
     return (
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-8">
         {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className="kpi-card h-[76px] animate-pulse" />
         ))}
@@ -78,7 +78,7 @@ export function KpiStrip() {
         : "default";
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-8">
       <KpiCell label="Net Worth" value={formatCurrency(m.portfolioValue)} />
       <KpiCell
         label="Daily P/L"
@@ -98,7 +98,7 @@ export function KpiStrip() {
       />
       <KpiCell
         label="Operating Mode"
-        value={`${resolved.modeConfig.label} · ${agentState}`}
+        value={resolved.modeConfig.label}
         tone="muted"
       />
     </div>

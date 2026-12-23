@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { MetricTile } from "@/components/dashboard/metric-tile";
 import { Panel } from "@/components/dashboard/panel";
 import { SettingRow } from "@/components/settings/settings-form";
 import { fetchHealthBff } from "@/lib/api-bff";
@@ -13,18 +14,6 @@ import {
 import { useDashboardStore } from "@/store/dashboard-store";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Hint } from "@/components/ui/tooltip";
-
-function SessionMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 rounded-md border border-zinc-800/60 bg-zinc-950/50 px-2.5 py-2">
-      <p className="text-[10px] text-zinc-500">{label}</p>
-      <Hint text={value}>
-        <p className="mt-0.5 truncate font-mono text-[11px] text-zinc-200">{value}</p>
-      </Hint>
-    </div>
-  );
-}
 
 export function SettingsApiSessionCard() {
   const { health } = useDashboardStore();
@@ -108,18 +97,18 @@ export function SettingsApiSessionCard() {
         Session settings apply to paper-trading simulation only — not live broker execution.
       </p>
 
-      <div className="mt-auto border-t border-zinc-800/70 pt-3">
+      <div className="flex grow flex-col border-t border-zinc-800/70 pt-3">
         <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Session recap
         </p>
-        <div className="grid grid-cols-2 gap-2">
-          <SessionMetric
+        <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+          <MetricTile
             label="Execution"
             value="Paper trading"
           />
-          <SessionMetric label="Model" value={POLICY_MODEL_INFO.checkpoint} />
-          <SessionMetric label="Runtime" value={POLICY_MODEL_INFO.runtime} />
-          <SessionMetric
+          <MetricTile label="Model" value={POLICY_MODEL_INFO.checkpoint} />
+          <MetricTile label="Runtime" value={POLICY_MODEL_INFO.runtime} />
+          <MetricTile
             label="Health"
             value={health?.model_loaded ? "Model loaded" : "No model flag"}
           />

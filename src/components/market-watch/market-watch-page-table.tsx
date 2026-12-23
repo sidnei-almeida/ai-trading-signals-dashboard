@@ -23,7 +23,7 @@ export function MarketWatchPageTable() {
       className="h-full min-h-[280px]"
       bodyClassName="flex h-full min-h-0 flex-col p-3"
     >
-      <div className="flex min-h-0 flex-1 flex-col justify-center">
+      <div className="flex min-h-0 flex-1 flex-col">
         <MarketWatchTable rows={m.rows} showDelta />
       </div>
     </Panel>

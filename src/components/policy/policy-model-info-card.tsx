@@ -1,5 +1,6 @@
 "use client";
 
+import { MetricTile } from "@/components/dashboard/metric-tile";
 import { Panel } from "@/components/dashboard/panel";
 import {
   INFERENCE_ENDPOINT,
@@ -10,33 +11,6 @@ import {
 import { useDashboardStore } from "@/store/dashboard-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
-function SpecItem({
-  label,
-  value,
-  mono,
-  className,
-}: {
-  label: string;
-  value: string;
-  mono?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={className}>
-      <dt className="text-[10px] text-zinc-500">{label}</dt>
-      <dd
-        className={cn(
-          "mt-0.5 text-[11px] font-medium text-zinc-200",
-          mono && "font-mono text-[10px] font-normal text-zinc-300",
-        )}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
 
 export function PolicyModelInfoCard({ onRunInference }: { onRunInference: () => void }) {
   const lastPrediction = useDashboardStore((s) => s.lastPrediction);
@@ -47,32 +21,21 @@ export function PolicyModelInfoCard({ onRunInference }: { onRunInference: () => 
       title="Model Info"
       subtitle="PPO policy · research demo"
       className="h-full"
-      bodyClassName="flex h-full min-h-0 flex-col p-3"
+      bodyClassName="flex h-full min-h-0 flex-col justify-between p-3"
     >
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3.5">
-        <SpecItem label="Algorithm" value={POLICY_MODEL_INFO.algorithm} />
-        <SpecItem label="Runtime" value={POLICY_MODEL_INFO.runtime} />
-        <SpecItem
-          label="Observation dim"
-          value={String(POLICY_MODEL_INFO.observationDim)}
-          mono
+      <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+        <MetricTile label="Algorithm" value={POLICY_MODEL_INFO.algorithm} />
+        <MetricTile label="Runtime" value={POLICY_MODEL_INFO.runtime} />
+        <MetricTile label="Observation dim" value={POLICY_MODEL_INFO.observationDim} />
+        <MetricTile label="Action dim" value={POLICY_MODEL_INFO.actionDim} />
+        <MetricTile label="Universe" value={universe} />
+        <MetricTile
+          label="Endpoint"
+          value={`POST ${INFERENCE_ENDPOINT} · ${INFERENCE_RUNTIME_LABEL}`}
         />
-        <SpecItem label="Action dim" value={String(POLICY_MODEL_INFO.actionDim)} mono />
-      </dl>
-
-      <div className="mt-3 border-t border-zinc-800/60 pt-3">
-        <p className="text-[10px] text-zinc-500">Universe</p>
-        <p className="mt-0.5 font-mono text-[10px] leading-snug text-zinc-300">{universe}</p>
       </div>
 
-      <div className="mt-3">
-        <p className="text-[10px] text-zinc-500">Endpoint</p>
-        <p className="mt-0.5 break-all font-mono text-[10px] leading-snug text-zinc-400">
-          POST {INFERENCE_ENDPOINT} · {INFERENCE_RUNTIME_LABEL}
-        </p>
-      </div>
-
-      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-zinc-800/70 pt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-800/70 pt-3">
         <Badge
           variant="outline"
           className={

@@ -34,10 +34,10 @@ export function GuardrailStatusPanel() {
       title="Guardrail Status"
       subtitle="Active limits · read-only monitor"
       className="h-full"
-      bodyClassName="space-y-3 p-3"
+      bodyClassName="flex flex-col gap-3 p-3"
     >
       {guardrailRows.map((row) => (
-        <div key={row.id} className="space-y-1.5 border-b border-zinc-800/50 pb-2.5 last:border-0 last:pb-0">
+        <div key={row.id} className="flex grow flex-col justify-evenly gap-1.5 border-b border-zinc-800/50 pb-2.5 last:border-0 last:pb-0">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-[11px] font-medium text-zinc-300">{row.label}</p>
             <span className={cn("text-[10px] font-medium uppercase", statusTone[row.status])}>

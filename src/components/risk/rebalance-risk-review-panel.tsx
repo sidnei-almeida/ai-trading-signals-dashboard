@@ -1,6 +1,7 @@
 "use client";
 
 import { Panel } from "@/components/dashboard/panel";
+import { MetricTile } from "@/components/dashboard/metric-tile";
 import { useResolvedTargets } from "@/hooks/use-resolved-targets";
 import { buildRiskContext } from "@/lib/risk-metrics";
 import { formatAllocation, formatPercentPlain } from "@/lib/format";
@@ -37,48 +38,45 @@ export function RebalanceRiskReviewPanel() {
       className="h-full"
       bodyClassName="flex h-full min-h-0 flex-col gap-3 p-3"
     >
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[11px]">
-        <div>
-          <dt className="text-zinc-500">Largest increase</dt>
-          <dd className="font-mono text-zinc-200">
-            {review.largestIncrease.ticker}{" "}
-            <span className="text-emerald-400/90">
-              {formatAllocation(review.largestIncrease.delta)}
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-zinc-500">Largest reduction</dt>
-          <dd className="font-mono text-zinc-200">
-            {review.largestReduction.ticker}{" "}
-            <span className="text-red-400/90">
-              {formatAllocation(review.largestReduction.delta)}
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-zinc-500">Max rebalance step</dt>
-          <dd className="font-mono text-zinc-200">
-            {formatAllocation(review.maxStepUsed)} /{" "}
-            {formatPercentPlain(resolved.guardrails.maxRebalanceSize)}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-zinc-500">Concentration after</dt>
-          <dd className="font-mono text-zinc-200">
-            {formatAllocation(review.concentrationAfter)}
-          </dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-zinc-500">Cash after rebalance</dt>
-          <dd className="font-mono text-zinc-200">
-            {formatPercentPlain(review.cashAfter)} (min reserve{" "}
-            {formatPercentPlain(resolved.guardrails.cashReservePct)})
-          </dd>
-        </div>
-      </dl>
+      <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+        <MetricTile
+          label="Largest increase"
+          value={
+            <>
+              {review.largestIncrease.ticker}{" "}
+              <span className="text-emerald-400/90">
+                {formatAllocation(review.largestIncrease.delta)}
+              </span>
+            </>
+          }
+        />
+        <MetricTile
+          label="Largest reduction"
+          value={
+            <>
+              {review.largestReduction.ticker}{" "}
+              <span className="text-red-400/90">
+                {formatAllocation(review.largestReduction.delta)}
+              </span>
+            </>
+          }
+        />
+        <MetricTile
+          label="Max rebalance step"
+          value={`${formatAllocation(review.maxStepUsed)} / ${formatPercentPlain(resolved.guardrails.maxRebalanceSize)}`}
+        />
+        <MetricTile
+          label="Concentration after"
+          value={formatAllocation(review.concentrationAfter)}
+        />
+        <MetricTile
+          className="col-span-2"
+          label="Cash after rebalance"
+          value={`${formatPercentPlain(review.cashAfter)} (min reserve ${formatPercentPlain(resolved.guardrails.cashReservePct)})`}
+        />
+      </div>
 
-      <div className="mt-auto border-t border-zinc-800/70 pt-2.5">
+      <div className="border-t border-zinc-800/70 pt-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[10px] uppercase tracking-wide text-zinc-500">
             Guardrail decision

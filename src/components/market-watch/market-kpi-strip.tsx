@@ -35,7 +35,7 @@ export function MarketKpiStrip() {
 
   if (!m.ready) {
     return (
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-8">
         {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className="dash-kpi h-[72px] animate-pulse" />
         ))}
@@ -46,7 +46,7 @@ export function MarketKpiStrip() {
   const sourceLabel = dataSourceDisplayLabel(m.data.data_source);
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-4 2xl:grid-cols-8">
       <KpiCell label="Tracked assets" value={String(m.trackedCount)} />
       <KpiCell label="Data source" value={sourceLabel} />
       <KpiCell
