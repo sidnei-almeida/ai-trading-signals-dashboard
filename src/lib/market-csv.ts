@@ -8,7 +8,7 @@ import type { DataSource, PriceHistoryPoint, Ticker } from "@/types/rl-trading";
 
 export const MARKET_DIR = path.join(process.cwd(), "data", "market");
 export const PRICES_CSV_PATH = path.join(MARKET_DIR, "prices.csv");
-/** Committed close-only history — the deployed fallback when no Stooq pull ran. */
+/** Committed close-only history — a Yahoo Finance snapshot, used when nothing fresher exists. */
 export const SP500_CSV_PATH = path.join(process.cwd(), "data", "sp500.csv");
 
 const TICKER_KEYS: Record<Ticker, string> = {
@@ -65,41 +65,6 @@ export function marketPricesFileExists(): boolean {
   return existsSync(PRICES_CSV_PATH);
 }
 
-/** Parse Stooq per-ticker CSV (Date,Open,High,Low,Close,Volume). */
-export function parseStooqTickerCsv(raw: string): Map<string, OhlcvBar> {
-  const lines = raw.trim().split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) return new Map();
-
-  const header = lines[0].split(",").map(normalizeHeader);
-  const dateIdx = header.indexOf("date");
-  const openIdx = header.indexOf("open");
-  const highIdx = header.indexOf("high");
-  const lowIdx = header.indexOf("low");
-  const closeIdx = header.indexOf("close");
-  const volumeIdx = header.indexOf("volume");
-
-  if (dateIdx < 0 || closeIdx < 0) return new Map();
-
-  const out = new Map<string, OhlcvBar>();
-
-  for (const line of lines.slice(1)) {
-    const cols = line.split(",");
-    const date = normalizeDate(cols[dateIdx] ?? "");
-    const close = parseNumber(cols[closeIdx]);
-    if (!date || close == null) continue;
-
-    out.set(date, {
-      open: parseNumber(cols[openIdx]) ?? close,
-      high: parseNumber(cols[highIdx]) ?? close,
-      low: parseNumber(cols[lowIdx]) ?? close,
-      close,
-      volume: parseNumber(cols[volumeIdx]) ?? 0,
-    });
-  }
-
-  return out;
-}
-
 /** Parse combined `data/market/prices.csv` aligned file. */
 export function parseCombinedPricesCsv(raw: string): MarketDataRow[] {
   const lines = raw.trim().split(/\r?\n/).filter(Boolean);
@@ -151,8 +116,8 @@ export function parseCombinedPricesCsv(raw: string): MarketDataRow[] {
 export function loadMarketDataFromDisk(): MarketDataPayload {
   if (!marketPricesFileExists()) {
     return {
-      source: "Stooq historical CSV",
-      dataSource: "stooq_historical",
+      source: "Yahoo Finance (prices.csv)",
+      dataSource: "yfinance",
       tickers: [...RL_TICKERS],
       rows: [],
     };
@@ -160,8 +125,8 @@ export function loadMarketDataFromDisk(): MarketDataPayload {
 
   const raw = readFileSync(PRICES_CSV_PATH, "utf-8");
   return {
-    source: "Stooq historical CSV",
-    dataSource: "stooq_historical",
+    source: "Yahoo Finance (prices.csv)",
+    dataSource: "yfinance",
     tickers: [...RL_TICKERS],
     rows: parseCombinedPricesCsv(raw),
   };
@@ -181,7 +146,7 @@ export function loadBundledSp500FromDisk(): MarketDataRow[] {
   }
 }
 
-/** Wide sp500.csv (close-only) → rows for Stooq replay (synthetic OHLCV). */
+/** Wide sp500.csv (close-only) → rows for the replay (open/high/low set to the close). */
 export function sp500PricesToMarketRows(
   prices: PriceHistoryPoint[],
 ): MarketDataRow[] {
@@ -210,7 +175,7 @@ export function sp500PricesToMarketRows(
 
 /**
  * Price history, best source first:
- *   1. `data/market/prices.csv` — full OHLCV Stooq pull (`npm run data:stooq`)
+ *   1. `data/market/prices.csv` — full OHLCV from Yahoo (`npm run data:refresh`)
  *   2. `data/sp500.csv` — close-only history committed to the repo
  *   3. `MARKET_DATA_SP500_CSV_URL` — the same CSV fetched from GitHub
  *
@@ -241,8 +206,8 @@ export async function loadMarketData(): Promise<MarketDataPayload> {
   } catch (error) {
     console.warn("[market-data] Remote sp500.csv unavailable:", error);
     return {
-      source: "Stooq historical CSV",
-      dataSource: "stooq_historical",
+      source: "Yahoo Finance (prices.csv)",
+      dataSource: "yfinance",
       tickers: [...RL_TICKERS],
       rows: [],
     };

@@ -7,10 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "data:stooq": "tsx scripts/download-stooq-data.ts",
+    "test": "tsx --test src/lib/ppo/policy.test.ts src/lib/data-freshness.test.ts",
+    "data:refresh": "python3 scripts/refresh-market-data.py --csv data/market/prices.csv",
     "model:export": "python3 scripts/export-ppo-weights.py",
-    "db:migrate": "tsx scripts/db-migrate.ts",
-    "data:sync": "tsx scripts/ingest-market-data.ts"
+    "db:migrate": "tsx scripts/db-migrate.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

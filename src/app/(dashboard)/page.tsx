@@ -11,7 +11,7 @@ export default function OverviewPage() {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-[11px] text-zinc-500">
-        Paper portfolio analytics · Stooq historical market data · Buy &amp; Hold benchmark ·
+        Paper portfolio analytics · Yahoo Finance daily prices · Buy &amp; Hold benchmark ·
         not investment advice
       </p>
       <KpiStrip />

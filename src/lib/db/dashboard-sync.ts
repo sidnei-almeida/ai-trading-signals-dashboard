@@ -1,3 +1,4 @@
+import { firstUnseenIndex } from "@/lib/chart-range";
 import { INITIAL_BALANCE, TRANSACTION_COST } from "@/lib/constants";
 import { hasDatabase } from "@/lib/db/client";
 import {
@@ -5,7 +6,12 @@ import {
   findBacktestRun,
   saveBacktestRun,
 } from "@/lib/db/backtest-repo";
-import { loadMarketCloses, upsertMarketBars } from "@/lib/db/market-repo";
+import {
+  dataSourceFromLabel,
+  getMarketBarsSummary,
+  loadMarketCloses,
+  upsertMarketBars,
+} from "@/lib/db/market-repo";
 import { loadMarketData } from "@/lib/market-csv";
 import { runPpoBacktest, type BacktestBar } from "@/lib/ppo/backtest";
 import { PPO_MODEL_INFO } from "@/lib/ppo/policy";
@@ -21,6 +27,21 @@ export interface DashboardSyncResult {
   backtestComputed: boolean;
   barCount: number;
   computedAt: string | null;
+}
+
+/** About a thousand policy evaluations, so cheap enough not to store. */
+function outOfSampleBacktest(
+  bars: BacktestBar[],
+  startingCash: number,
+): DashboardData["out_of_sample"] {
+  const start = firstUnseenIndex(bars.map((bar) => bar.date));
+  if (start < 0 || bars.length - start < 2) return undefined;
+  const run = runPpoBacktest(bars.slice(start), startingCash);
+  return {
+    start_index: start,
+    agent_history: run.agent_history,
+    benchmark_history: run.benchmark_history,
+  };
 }
 
 function toDashboardData(params: {
@@ -48,17 +69,18 @@ function toDashboardData(params: {
       AMZN: bar.prices.AMZN,
       NVDA: bar.prices.NVDA,
     })),
+    out_of_sample: outOfSampleBacktest(params.bars, params.startingCash),
   };
 }
 
 /**
- * Bring Postgres up to date with the bundled CSV, then serve the dashboard from
- * Postgres.
+ * Serve the dashboard from Postgres, which the daily Yahoo Finance job keeps
+ * current (`scripts/refresh-market-data.py`).
  *
- * Called on every dashboard boot, but the writes are conditional: bars are
- * re-uploaded only when the CSV holds a different range than the database, and
- * the PPO backtest is recomputed only when no stored run matches the current
- * fingerprint (model checkpoint + cash + cost + exact bar range).
+ * Called on every dashboard boot, but the writes are conditional: the CSV only
+ * seeds an empty or older table, and the PPO backtest is recomputed only when no
+ * stored run matches the current fingerprint (model, simulation revision, cash,
+ * cost and the exact prices).
  *
  * Falls back to an in-process CSV run when no database is configured, so local
  * development and preview deploys still work without `NEON_POSTGRES`.
@@ -99,7 +121,7 @@ export async function syncDashboardData(
 
   // 2 — the CSV is a seed, not a mirror. Write it only when the table is empty
   // or the file genuinely reaches further than what is stored; otherwise a
-  // database already carrying fresher bars from the Stooq ingest would be
+  // database already carrying fresher bars from the daily job would be
   // rewritten with the bundled snapshot on every single boot.
   const needsSeed =
     csv.rows.length > 0 &&
@@ -113,16 +135,15 @@ export async function syncDashboardData(
 
   if (bars.length === 0) return null;
 
-  const dataSource: DataSource = csv.dataSource;
+  const { source } = await getMarketBarsSummary();
+  const dataSource = dataSourceFromLabel(source);
 
   const fingerprint = backtestFingerprint({
     modelSha256: PPO_MODEL_INFO.sha256,
     dataSource,
     startingCash,
     transactionCost: TRANSACTION_COST,
-    firstDate: bars[0].date,
-    lastDate: bars[bars.length - 1].date,
-    barCount: bars.length,
+    bars,
   });
 
   // 3 — reuse the stored run when one matches, otherwise compute and store it.

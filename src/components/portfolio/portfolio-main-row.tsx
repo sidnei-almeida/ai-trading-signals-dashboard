@@ -5,45 +5,30 @@ import { useState } from "react";
 import { PerformanceChart } from "@/components/charts/performance-chart";
 import { Panel } from "@/components/dashboard/panel";
 import { usePortfolioAnalytics } from "@/hooks/use-portfolio-analytics";
+import { RANGE_LABELS, viewRange, type RangeKey } from "@/lib/chart-range";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { useDashboardStore } from "@/store/dashboard-store";
 
-type RangeKey = "90d" | "365d" | "all";
-
-function sliceHistorical(
-  historical: {
-    agent_history: number[];
-    benchmark_history: number[];
-    dates: string[];
-  },
-  range: RangeKey,
-) {
-  if (range === "all") return historical;
-  const days = range === "90d" ? 90 : 365;
-  const start = Math.max(0, historical.agent_history.length - days);
-  return {
-    agent_history: historical.agent_history.slice(start),
-    benchmark_history: historical.benchmark_history.slice(start),
-    dates: historical.dates.slice(start),
-  };
-}
+const RANGES: RangeKey[] = ["90d", "365d", "unseen", "all"];
 
 export function PortfolioMainRow() {
   const a = usePortfolioAnalytics();
+  const outOfSample = useDashboardStore((s) => s.dashboard?.data?.out_of_sample);
   const [range, setRange] = useState<RangeKey>("all");
   if (!a.ready) return null;
 
-  const sliced = sliceHistorical(a.historical, range);
+  const view = viewRange(a.historical, a.liveReplayPoints, outOfSample, range);
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
       <Panel
         title="Portfolio Performance"
-        subtitle="Paper portfolio vs Buy & Hold benchmark · Stooq historical"
+        subtitle="Paper portfolio vs Buy & Hold benchmark · Yahoo Finance"
         bodyClassName="flex min-h-0 flex-col"
         action={
           <div className="flex gap-1">
-            {(["90d", "365d", "all"] as RangeKey[]).map((r) => (
+            {RANGES.map((r) => (
               <Button
                 key={r}
                 size="sm"
@@ -51,7 +36,7 @@ export function PortfolioMainRow() {
                 className="h-6 px-2 text-[10px]"
                 onClick={() => setRange(r)}
               >
-                {r === "all" ? "All" : r}
+                {RANGE_LABELS[r]}
               </Button>
             ))}
           </div>
@@ -61,20 +46,20 @@ export function PortfolioMainRow() {
           <span className="text-zinc-500">
             Agent{" "}
             <span className={a.agentReturn >= 0 ? "text-emerald-400" : "text-red-400"}>
-              {formatPercent(calculateSliceReturn(sliced.agent_history))}
+              {formatPercent(calculateSliceReturn(view.chart.agent_history))}
             </span>
           </span>
           <span className="text-zinc-500">
             Benchmark{" "}
             <span className="text-zinc-400">
-              {formatPercent(calculateSliceReturn(sliced.benchmark_history))}
+              {formatPercent(calculateSliceReturn(view.chart.benchmark_history))}
             </span>
           </span>
         </div>
         <div className="min-h-[320px] flex-1">
           <PerformanceChart
-            historical={sliced}
-            liveReplay={a.liveReplayPoints}
+            historical={view.chart}
+            liveReplay={view.live}
             className="h-full min-h-[300px]"
           />
         </div>

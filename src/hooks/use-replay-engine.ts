@@ -10,11 +10,11 @@ import {
   setSharedReplayEngine,
 } from "@/lib/replay-session";
 import { deriveAiSignal } from "@/lib/signal-engine";
-import { StooqReplayEngine } from "@/lib/stooq-replay";
+import { ReplayEngine } from "@/lib/replay-engine";
 import { useDashboardStore } from "@/store/dashboard-store";
 import type { LiveReplayPoint } from "@/types/rl-trading";
 
-function livePointFromEngine(engine: StooqReplayEngine): LiveReplayPoint | null {
+function livePointFromEngine(engine: ReplayEngine): LiveReplayPoint | null {
   const snap = engine.snapshot();
   if (!snap) return null;
   const row = engine.rows[engine.currentIndex];
@@ -40,7 +40,7 @@ export function useReplayEngine() {
   } = useDashboardStore();
 
   const recordLivePoint = useCallback(
-    (engine: StooqReplayEngine) => {
+    (engine: ReplayEngine) => {
       const point = livePointFromEngine(engine);
       if (!point) return;
       appendLiveReplayPoint(point);
@@ -57,10 +57,10 @@ export function useReplayEngine() {
     const market = await fetchMarketDataBff();
     if (market.rows.length === 0) {
       throw new Error(
-        "Market data not loaded. Run npm run data:stooq or check GET /api/market-data.",
+        "Market data not loaded. Run npm run data:refresh or check GET /api/market-data.",
       );
     }
-    const engine = new StooqReplayEngine(market.rows, settings.startingCash);
+    const engine = new ReplayEngine(market.rows, settings.startingCash);
     setSharedReplayEngine(engine);
     return engine;
   }, [settings.startingCash]);

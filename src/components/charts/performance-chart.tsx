@@ -13,6 +13,7 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "@/components/charts/chart-frame";
+import { firstUnseenIndex } from "@/lib/chart-range";
 import { CHART } from "@/lib/chart-styles";
 import { formatCompactCurrency } from "@/lib/format";
 import type { HistoricalChartSnapshot, LiveReplayPoint } from "@/types/rl-trading";
@@ -45,6 +46,9 @@ export function PerformanceChart({
       };
     });
   }, [historical, liveReplay]);
+
+  // Only drawn when the range shows both sides of the split.
+  const unseenFrom = useMemo(() => firstUnseenIndex(historical.dates), [historical]);
 
   const hasLive = liveReplay.length > 0;
   const lastLive = liveReplay[liveReplay.length - 1];
@@ -100,6 +104,19 @@ export function PerformanceChart({
               wrapperStyle={{ fontSize: 11, paddingTop: 4, color: "#809076" }}
               iconSize={8}
             />
+            {unseenFrom > 0 ? (
+              <ReferenceLine
+                x={unseenFrom}
+                stroke={CHART.axis}
+                strokeOpacity={0.8}
+                label={{
+                  value: "Training ends",
+                  position: "insideTopRight",
+                  fill: CHART.axis,
+                  fontSize: 9,
+                }}
+              />
+            ) : null}
             {cursor != null ? (
               <ReferenceLine
                 x={cursor}

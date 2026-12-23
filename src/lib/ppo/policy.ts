@@ -23,10 +23,48 @@ import {
   PPO_WEIGHTS_FLOAT_COUNT,
   type PpoTensorName,
 } from "@/lib/ppo/ppo-weights";
+import { RL_TICKERS } from "@/lib/constants";
 import { softmax } from "@/lib/softmax";
+import type { Ticker } from "@/types/rl-trading";
 
 export const PPO_OBSERVATION_DIM = 11;
 export const PPO_ACTION_DIM = 5;
+
+/**
+ * Column order of the DataFrame the policy was trained on. yfinance returns
+ * tickers alphabetically, which is not the order the app lists them in, and an
+ * MLP only knows its inputs by position: feeding it `RL_TICKERS` order makes it
+ * read MSFT as AMZN and the other way round.
+ */
+export const PPO_TICKER_ORDER = [
+  "AAPL",
+  "AMZN",
+  "GOOGL",
+  "MSFT",
+  "NVDA",
+] as const satisfies readonly Ticker[];
+
+/** For each model slot, the index of that ticker in `RL_TICKERS`. */
+const APP_INDEX_BY_MODEL_SLOT = PPO_TICKER_ORDER.map((t) => RL_TICKERS.indexOf(t));
+
+/** `[cash, shares, prices]` from app order to the order the network expects. */
+function toModelOrder(observation: readonly number[]): number[] {
+  const n = RL_TICKERS.length;
+  return [
+    observation[0],
+    ...APP_INDEX_BY_MODEL_SLOT.map((i) => observation[1 + i]),
+    ...APP_INDEX_BY_MODEL_SLOT.map((i) => observation[1 + n + i]),
+  ];
+}
+
+/** One value per ticker, from model order back to app order. */
+function toAppOrder(values: ArrayLike<number>): number[] {
+  const out = new Array<number>(APP_INDEX_BY_MODEL_SLOT.length);
+  APP_INDEX_BY_MODEL_SLOT.forEach((appIndex, slot) => {
+    out[appIndex] = values[slot];
+  });
+  return out;
+}
 
 export interface PolicyOutput {
   /** Action-net output (Gaussian mean, or a sample when deterministic=false). */
@@ -136,8 +174,10 @@ export function isValidObservation(observation: readonly number[]): boolean {
 }
 
 /**
- * Run the PPO policy on one observation
- * `[cash, shares × 5, prices × 5]` (the training env's observation space).
+ * Run the PPO policy on one observation `[cash, shares × 5, prices × 5]`.
+ *
+ * Shares, prices and the returned actions are all in `RL_TICKERS` order; the
+ * conversion to and from the training order happens here and nowhere else.
  */
 export function runPolicy(
   observation: readonly number[],
@@ -153,7 +193,7 @@ export function runPolicy(
   }
 
   const deterministic = options.deterministic ?? true;
-  const input = toFloat32Input(observation);
+  const input = toFloat32Input(toModelOrder(observation));
 
   const piHidden1 = tanhInPlace(
     linear(
@@ -196,15 +236,17 @@ export function runPolicy(
   );
   const value = linear(vHidden2, tensor("value_net.weight"), tensor("value_net.bias"), 1);
 
-  const raw_action = Array.from(mean);
+  const modelAction = Array.from(mean);
 
   if (!deterministic) {
     const logStd = tensor("log_std");
     const sample = options.randomNormal ?? standardNormal;
-    for (let i = 0; i < raw_action.length; i++) {
-      raw_action[i] += Math.exp(logStd[i]) * sample();
+    for (let i = 0; i < modelAction.length; i++) {
+      modelAction[i] += Math.exp(logStd[i]) * sample();
     }
   }
+
+  const raw_action = toAppOrder(modelAction);
 
   return {
     raw_action,
@@ -216,7 +258,7 @@ export function runPolicy(
 
 /** Standard deviation per action dimension, `exp(log_std)`. */
 export function policyStdDev(): number[] {
-  return Array.from(tensor("log_std"), (v) => Math.exp(v));
+  return toAppOrder(Array.from(tensor("log_std"), (v) => Math.exp(v)));
 }
 
 export const PPO_MODEL_INFO = {

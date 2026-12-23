@@ -42,8 +42,9 @@ The exported ONNX graph is a small MLP — `11 → 64 → 64 → 5`, `tanh` acti
 
 - **Zero runtime dependencies** — no `onnxruntime`, no native binaries, no model download at boot
 - **Deterministic** — inference returns the Gaussian mean rather than sampling `N(mean, exp(log_std))`, so curves are reproducible across requests
-- **Verified** — outputs match ONNX Runtime to `~1e-8` relative error across a full 2,516-day backtest
-- **Fast** — the complete backtest (2,516 policy evaluations) runs in well under 100 ms
+- **Verified** — `npm test` reproduces the training notebook's result on unseen data ($324,964 on the 2023–2024 split)
+- **Same input order as training** — the network was trained on alphabetical tickers (AAPL, AMZN, GOOGL, MSFT, NVDA); `runPolicy` converts to and from the app's order in one place
+- **Fast** — the complete backtest (about 3,000 policy evaluations) runs in well under 100 ms
 
 ---
 
@@ -84,7 +85,7 @@ flowchart LR
 ### Overview & session control
 
 - **KPI strip** — net worth, daily P/L, open positions, AI signal, confidence, sentiment, risk exposure, operating mode
-- **Portfolio performance** — agent equity vs buy &amp; hold; live replay overlay; 30d / 90d / all ranges
+- **Portfolio performance** — agent equity vs buy &amp; hold; live replay overlay; 30d / 90d / unseen / all ranges, with a marker where training data ends
 - **AI Signal Engine** — mode-adjusted signal, agent persona, confidence bar, regime, thesis
 - **Top bar controls** — start / pause / reset / rebalance simulation / emergency stop
 - **Operating modes** — Conservative · Balanced · Aggressive (guardrails + rebalance intensity)
@@ -107,8 +108,8 @@ flowchart LR
 
 - Normalized multi-asset price trend (replay cursor)
 - Signal breakdown (buy / hold / sell bias counts and deltas)
-- **Historical replay engine** — day-by-day paper session over Stooq `price_history`
-- Data-source strip (Stooq OHLCV vs bundled close-only CSV)
+- **Historical replay engine** — day-by-day paper session over the stored `price_history`
+- Data-source strip with the date of the latest bar, flagged when the daily refresh stops
 
 ### Settings & safety
 
@@ -176,11 +177,6 @@ NEON_POSTGRES=postgresql://USER:PASSWORD@HOST.neon.tech/DB?sslmode=require
 
 # Optional: override the remote sp500.csv used when no CSV ships with the build
 # MARKET_DATA_SP500_CSV_URL=
-
-# Stooq CSV download only (npm run data:stooq — server-side, never exposed to browser)
-# STOOQ_API_KEY=
-# STOOQ_START_DATE=20200101
-# STOOQ_END_DATE=20260527
 ```
 
 | Variable | Purpose |
@@ -188,7 +184,6 @@ NEON_POSTGRES=postgresql://USER:PASSWORD@HOST.neon.tech/DB?sslmode=require
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL on Vercel (recommended in production) |
 | `NEON_POSTGRES` | Neon connection string. Without it the dashboard recomputes from CSV on every request |
 | `MARKET_DATA_SP500_CSV_URL` | Fallback price history, only if no CSV is present on disk |
-| `STOOQ_*` | Optional historical CSV ingest via `scripts/download-stooq-data.ts` |
 
 ---
 
@@ -204,15 +199,16 @@ cp .env.example .env.local     # then set NEON_POSTGRES
 # Create the Postgres tables (idempotent)
 npm run db:migrate
 
-# Optional: download Stooq historical prices into data/market/
-npm run data:stooq
+# Optional: download current prices from Yahoo Finance into data/market/
+pip install -r scripts/requirements-market-data.txt
+npm run data:refresh
 
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-> **Note:** `NEON_POSTGRES` is optional for local work — without it the dashboard runs the backtest in-process on every request. `data/sp500.csv` ships with the repository, so it replays a full PPO backtest out of the box; `npm run data:stooq` upgrades it to full OHLCV bars.
+> **Note:** `NEON_POSTGRES` is optional for local work — without it the dashboard runs the backtest in-process on every request. `data/sp500.csv` ships with the repository, so it replays a full PPO backtest out of the box; `npm run data:refresh` upgrades it to full OHLCV bars up to today.
 
 ### Production build
 
@@ -235,7 +231,8 @@ npm start
    | `NEON_POSTGRES` | `postgresql://…@….neon.tech/neondb?sslmode=require` |
 
 4. Run `npm run db:migrate` once against the Neon project.
-5. Deploy. No inference service to provision — the policy weights are part of the bundle.
+5. Add `NEON_POSTGRES` to the repository's GitHub Actions secrets so the daily refresh can write to Neon.
+6. Deploy. No inference service to provision — the policy weights are part of the bundle.
 
 Favicon, Apple touch icon, `site.webmanifest`, and Open Graph image are generated from `src/app/icon.svg`, `src/app/apple-icon.svg`, and `src/app/opengraph-image.tsx`.
 
@@ -252,11 +249,11 @@ ai-trading-signals-dashboard/
 │   └── header.png                # README hero banner
 ├── data/
 │   ├── sp500.csv                 # Bundled close-only history (2015 →)
-│   └── market/prices.csv         # Stooq ingest output (gitignored)
+│   └── market/prices.csv         # data:refresh output (gitignored)
 ├── models/
 │   └── ppo_policy_100k.onnx      # Source checkpoint for the weight export
 ├── scripts/
-│   ├── download-stooq-data.ts
+│   ├── refresh-market-data.py    # Yahoo Finance → Neon (or a local CSV)
 │   ├── db-migrate.ts             # Applies src/lib/db/schema.sql to Neon
 │   └── export-ppo-weights.py     # ONNX → src/lib/ppo/ppo-weights.ts
 ├── src/
@@ -291,12 +288,12 @@ The browser calls same-origin routes; all model and data work happens server-sid
 
 | Route | Role |
 |-------|------|
-| `GET /api/dashboard-data` | Syncs Postgres from the CSV, then serves the stored PPO backtest |
+| `GET /api/dashboard-data` | Serves the PPO backtest from Postgres, computing it when prices changed |
 | `GET /api/health` | Policy self-test plus Postgres reachability and bar count |
 | `POST /api/predict` | PPO inference for one 11-dim observation |
 | `GET /api/market-data` | OHLCV bars for Market Watch, from Postgres |
 
-`POST /api/predict` takes `{ "observation": [cash, ...5 share counts, ...5 prices] }` and returns `raw_action` (policy logits), `allocations` (softmax weights), and the critic `value`.
+`POST /api/predict` takes `{ "observation": [cash, ...5 share counts, ...5 prices] }` and returns `raw_action` (policy logits), `allocations` (softmax weights), and the critic `value`. Shares, prices and outputs follow the app's ticker order: AAPL, MSFT, GOOGL, AMZN, NVDA.
 
 ---
 
@@ -305,25 +302,39 @@ The browser calls same-origin routes; all model and data work happens server-sid
 | Source | When used |
 |--------|-----------|
 | **Neon Postgres** | Serves every dashboard request once the tables are populated |
-| **Stooq CSV** | `data/market/prices.csv` after `npm run data:stooq` — full OHLCV, seeds Postgres |
-| **Bundled sp500.csv** | `data/sp500.csv`, committed close-only history — the default seed |
+| **Local Yahoo CSV** | `data/market/prices.csv` after `npm run data:refresh` — full OHLCV, for local work |
+| **Bundled sp500.csv** | `data/sp500.csv`, committed Yahoo Finance closes, 2015–2024 — the default seed |
 | **Remote sp500.csv** | `MARKET_DATA_SP500_CSV_URL`, only if neither file is on disk |
+
+### Daily refresh
+
+`.github/workflows/refresh-market-data.yml` runs `scripts/refresh-market-data.py` on weekdays after the US close and replaces `market_bars` in one transaction.
+
+- **Yahoo Finance, adjusted closes** — the same source and adjustment the policy was trained on
+- **About ten requests a day**, whatever the traffic — visitors only ever read Postgres
+- **Full history every time** — a dividend rescales every earlier price, so appending days to an old download would leave a false jump
+- **All or nothing** — if Yahoo is unavailable or a ticker is incomplete, the previous bars stay, and a second run tries again four hours later
 
 ### Persistence
 
 Opening the dashboard calls `GET /api/dashboard-data`, which:
 
-1. compares the bundled CSV against `market_bars` and re-uploads only when the range differs;
-2. looks for a `backtest_runs` row whose fingerprint matches the current model checkpoint, starting cash, transaction cost, and bar range;
+1. seeds `market_bars` from the CSV if the table is empty or older than the file;
+2. looks for a `backtest_runs` row whose fingerprint matches the current model checkpoint, starting cash, transaction cost, and exact prices;
 3. runs the PPO backtest and stores its curve in `backtest_points` only when no such run exists.
 
-So the first boot writes ~12.5k bars and computes 2,516 policy evaluations; subsequent boots are two queries and no model work. A stored curve round-trips bit-for-bit — the served equity history is identical to a freshly computed one.
+So the first visit after a refresh runs the backtest once; later visits are a few queries and no model work. A stored curve round-trips bit-for-bit — the served equity history is identical to a freshly computed one.
 
 | Table | Contents |
 |-------|----------|
 | `market_bars` | Daily OHLCV, one row per (ticker, date) |
 | `backtest_runs` | One row per backtest: fingerprint, model SHA, final values, allocation |
 | `backtest_points` | Agent and benchmark equity, one row per trading day |
+
+### Reading the performance numbers
+
+- The policy was trained on 2015-01-02 to 2022-12-28. Only the **Unseen** range is a fair test: it restarts the agent and buy & hold with equal cash on the first day after the split. In the notebook's test window (to 2024-12-31) the agent trails buy & hold.
+- The backtest charges 0.1% on every buy and sell. The training environment charged it on the net cash flow, which made rebalancing almost free; `feeBasis: "net"` reproduces that.
 
 Universe: **AAPL · MSFT · GOOGL · AMZN · NVDA** (see `src/lib/constants.ts`).
 

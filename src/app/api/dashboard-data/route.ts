@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { syncDashboardData } from "@/lib/db/dashboard-sync";
-import { MARKET_DATA_MISSING_MESSAGE } from "@/lib/stooq-dashboard";
+import { MARKET_DATA_MISSING_MESSAGE } from "@/lib/constants";
 import type { DashboardDataEnvelope } from "@/types/rl-trading";
 
 /**
- * Refresh Postgres from the bundled price history, then serve the stored PPO
- * backtest. Both steps are conditional — see `syncDashboardData` — so opening
+ * Seed Postgres from the bundled price history if needed, then serve the stored
+ * PPO backtest. Both steps are conditional — see `syncDashboardData` — so opening
  * the dashboard costs one cheap freshness check once the data is in place.
  */
 export async function GET() {
@@ -29,7 +29,7 @@ export async function GET() {
     const envelope: DashboardDataEnvelope = {
       data: result.data,
       isLive: true,
-      source: "stooq_historical",
+      source: "historical_replay",
       fetchedAt,
       storage: result.storage,
       barsWritten: result.barsWritten,

@@ -7,6 +7,15 @@ export const TRANSACTION_COST = 0.001;
 export const OBSERVATION_LENGTH = 11;
 
 /**
+ * Last trading day the policy was trained on (80/20 chronological split in
+ * deep-rl-trading-agent). Performance up to here is in-sample.
+ */
+export const TRAINING_END_DATE = "2022-12-28";
+
+export const MARKET_DATA_MISSING_MESSAGE =
+  "Historical market data not found. Run npm run data:refresh.";
+
+/**
  * PPO inference runs inside this Next.js app (see `src/lib/ppo/policy.ts`).
  * There is no upstream model server — these are display labels only.
  */

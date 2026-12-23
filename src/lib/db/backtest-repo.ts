@@ -1,8 +1,21 @@
+import { createHash } from "crypto";
+
 import { getSql } from "@/lib/db/client";
+import { RL_TICKERS } from "@/lib/constants";
+import type { BacktestBar } from "@/lib/ppo/backtest";
 import type { AllocationWeights, DataSource } from "@/types/rl-trading";
 
 /** Points per statement — keeps each HTTP request to Neon a sane size. */
 const INSERT_CHUNK = 5000;
+
+/**
+ * Bump when the simulation itself changes, so stored curves from the previous
+ * logic are not served. 2: training ticker order, fees on every leg.
+ */
+const SIMULATION_REVISION = 2;
+
+/** Every new trading day makes a new run; older ones are only a cache. */
+const RUNS_TO_KEEP = 5;
 
 export interface BacktestRunInput {
   fingerprint: string;
@@ -43,18 +56,23 @@ export function backtestFingerprint(parts: {
   dataSource: string;
   startingCash: number;
   transactionCost: number;
-  firstDate: string;
-  lastDate: string;
-  barCount: number;
+  bars: BacktestBar[];
 }): string {
+  // Hash the prices, not just the date range: a dividend rescales the history
+  // without adding or removing a single bar.
+  const hash = createHash("sha256");
+  for (const bar of parts.bars) {
+    hash.update(`${bar.date}:${RL_TICKERS.map((t) => bar.prices[t]).join(",")};`);
+  }
+
   return [
+    `v${SIMULATION_REVISION}`,
     parts.modelSha256.slice(0, 16),
     parts.dataSource,
     parts.startingCash,
     parts.transactionCost,
-    parts.firstDate,
-    parts.lastDate,
-    parts.barCount,
+    parts.bars.length,
+    hash.digest("hex").slice(0, 16),
   ].join("|");
 }
 
@@ -169,6 +187,13 @@ export async function saveBacktestRun(input: BacktestRunInput): Promise<number> 
       benchmarkHistory.slice(start, end),
     ]);
   }
+
+  await sql`
+    delete from backtest_runs
+    where id not in (
+      select id from backtest_runs order by computed_at desc limit ${RUNS_TO_KEEP}
+    )
+  `;
 
   return runId;
 }

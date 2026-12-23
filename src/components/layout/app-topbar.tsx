@@ -12,6 +12,8 @@ import {
 import { StrategyModeControl } from "@/components/layout/strategy-mode-control";
 import { useDashboardActions } from "@/hooks/use-dashboard-actions";
 import { useReplayEngine } from "@/hooks/use-replay-engine";
+import { isStale } from "@/lib/data-freshness";
+import { dataSourceDisplayLabel } from "@/lib/market-watch";
 import { OPERATING_MODES } from "@/lib/operating-modes";
 import { isBootReady } from "@/store/boot-store";
 import { useDashboardStore } from "@/store/dashboard-store";
@@ -41,6 +43,7 @@ export function AppTopbar() {
     setError,
     strategyMode,
   } = useDashboardStore();
+  const lastBarDate = dashboard?.data?.price_history.at(-1)?.Date;
 
   const logAction = (
     event: string,
@@ -228,12 +231,10 @@ export function AppTopbar() {
         <span>
           <span className="label">Data:</span>
           <span className={cn("value", dashboard?.data && "active")}>
-            {dashboard?.source === "stooq_historical"
-              ? "Stooq Historical Replay"
-              : dashboard?.source === "demo_fallback"
-                ? "Demo fallback"
-                : (dashboard?.data?.data_source ?? "—")}
-            {dashboard?.data ? " · Ready" : ""}
+            {dashboard?.data ? dataSourceDisplayLabel(dashboard.data.data_source) : "—"}
+            {lastBarDate
+              ? ` · to ${lastBarDate}${isStale(lastBarDate) ? " (out of date)" : ""}`
+              : ""}
           </span>
         </span>
         <span>

@@ -155,12 +155,10 @@ export function classifySignal(delta: number): TickerBias {
 
 export function dataSourceDisplayLabel(source: string): string {
   switch (source) {
-    case "stooq_historical":
-      return "Stooq Historical";
     case "csv_fallback":
-      return "CSV Fallback";
+      return "Yahoo Finance snapshot";
     case "yfinance":
-      return "yfinance";
+      return "Yahoo Finance";
     case "demo_local":
       return "Demo Local";
     case "synthetic":

@@ -35,7 +35,7 @@ export function BootScreen() {
     isError &&
     (marketDataStatus === "failed" ||
       bootError?.includes("Historical market data") ||
-      bootError?.includes("data:stooq"));
+      bootError?.includes("data:refresh"));
 
   const handleRetry = () => {
     resetBoot();
@@ -80,7 +80,7 @@ export function BootScreen() {
             {bootError}
             {isMarketFailure ? (
               <p className="boot-error-hint">
-                Expected file: data/market/prices.csv · Run: npm run data:stooq
+                Expected file: data/market/prices.csv · Run: npm run data:refresh
               </p>
             ) : policyApiStatus === "failed" ? (
               <p className="boot-error-hint">

@@ -4,27 +4,13 @@ import { useMemo, useState } from "react";
 
 import { PerformanceChart } from "@/components/charts/performance-chart";
 import { Panel } from "@/components/dashboard/panel";
-import { computeReturn } from "@/lib/format";
-import { formatPercent } from "@/lib/format";
+import { RANGE_LABELS, viewRange, type RangeKey } from "@/lib/chart-range";
+import { computeReturn, formatPercent } from "@/lib/format";
 import { useDashboardStore } from "@/store/dashboard-store";
 import { cn } from "@/lib/utils";
 import type { HistoricalChartSnapshot } from "@/types/rl-trading";
 
-type RangeKey = "30d" | "90d" | "all";
-
-function sliceHistorical(
-  chart: HistoricalChartSnapshot,
-  range: RangeKey,
-): HistoricalChartSnapshot {
-  if (range === "all") return chart;
-  const days = range === "30d" ? 30 : 90;
-  const start = Math.max(0, chart.agent_history.length - days);
-  return {
-    agent_history: chart.agent_history.slice(start),
-    benchmark_history: chart.benchmark_history.slice(start),
-    dates: chart.dates.slice(start),
-  };
-}
+const RANGES: RangeKey[] = ["30d", "90d", "unseen", "all"];
 
 function metricsFromHistorical(chart: HistoricalChartSnapshot) {
   const agentReturn = computeReturn(chart.agent_history);
@@ -84,24 +70,15 @@ export function PerformancePanel() {
     };
   }, [historicalChart, dashboard]);
 
-  const fullLen = historical?.agent_history.length ?? 0;
-  const sliceStart =
-    range === "all" ? 0 : Math.max(0, fullLen - (range === "30d" ? 30 : 90));
-
   // Stable identities so PerformanceChart can memoize its row projection.
-  const sliced = useMemo(
-    () => (historical ? sliceHistorical(historical, range) : null),
-    [historical, range],
-  );
-  const liveInRange = useMemo(
+  const outOfSample = dashboard?.out_of_sample;
+  const view = useMemo(
     () =>
-      liveReplayPoints
-        .filter((p) => p.index >= sliceStart)
-        .map((p) => ({ ...p, index: p.index - sliceStart })),
-    [liveReplayPoints, sliceStart],
+      historical ? viewRange(historical, liveReplayPoints, outOfSample, range) : null,
+    [historical, liveReplayPoints, outOfSample, range],
   );
 
-  if (!sliced) {
+  if (!view) {
     return (
       <Panel title="Portfolio Performance" className="h-full min-h-[340px]">
         <p className="text-sm text-zinc-500">
@@ -115,26 +92,30 @@ export function PerformancePanel() {
     );
   }
 
-  const m =
-    liveReplayPoints.length > 0
-      ? metricsFromLiveReplay(sliced, liveInRange)
-      : metricsFromHistorical(sliced);
+  const showsSession = view.live.length > 0;
+  const m = showsSession
+    ? metricsFromLiveReplay(view.chart, view.live)
+    : metricsFromHistorical(view.chart);
   const alphaTone = m.alpha >= 0 ? "text-emerald-400" : "text-red-400";
 
   const cursorIndex =
-    replayActive || liveReplayPoints.length > 0
-      ? replayIndex - sliceStart
+    range !== "unseen" && (replayActive || liveReplayPoints.length > 0)
+      ? replayIndex - view.start
       : undefined;
 
   return (
     <Panel
       title="Portfolio Performance"
-      subtitle="Agent equity vs Buy & Hold benchmark · paper trading"
+      subtitle={
+        range === "unseen"
+          ? "Both restart with equal cash on data the policy never saw"
+          : "Agent equity vs Buy & Hold benchmark · paper trading"
+      }
       className="h-full min-h-[340px]"
       bodyClassName="flex min-h-0 flex-col"
       action={
         <div className="flex shrink-0 gap-1">
-          {(["30d", "90d", "all"] as RangeKey[]).map((r) => (
+          {RANGES.map((r) => (
             <button
               key={r}
               type="button"
@@ -144,7 +125,7 @@ export function PerformancePanel() {
               )}
               onClick={() => setRange(r)}
             >
-              {r === "all" ? "All" : r}
+              {RANGE_LABELS[r]}
             </button>
           ))}
         </div>
@@ -153,7 +134,7 @@ export function PerformancePanel() {
       <div className="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[11px]">
         <div>
           <span className="text-zinc-500">
-            {liveReplayPoints.length > 0 ? "Session " : ""}Agent{" "}
+            {showsSession ? "Session " : ""}Agent{" "}
           </span>
           <span
             className={`font-mono font-medium ${m.agentReturn >= 0 ? "text-emerald-400" : "text-red-400"}`}
@@ -175,8 +156,8 @@ export function PerformancePanel() {
         </div>
       </div>
       <PerformanceChart
-        historical={sliced}
-        liveReplay={liveInRange}
+        historical={view.chart}
+        liveReplay={view.live}
         replayCursorIndex={cursorIndex}
       />
     </Panel>

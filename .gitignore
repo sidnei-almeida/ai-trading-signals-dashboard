@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# Stooq market CSVs (generate with npm run data:stooq)
+# Yahoo Finance bars (generate with npm run data:refresh)
 /data/market/*.csv
 
 # vercel
@@ -44,3 +44,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 readme_model.md
+
+# python
+__pycache__/

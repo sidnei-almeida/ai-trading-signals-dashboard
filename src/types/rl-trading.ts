@@ -9,8 +9,7 @@ export type DataSource =
   | "yfinance"
   | "csv_fallback"
   | "synthetic"
-  | "demo_local"
-  | "stooq_historical";
+  | "demo_local";
 
 export interface DatabaseHealth {
   configured: boolean;
@@ -63,12 +62,19 @@ export interface DashboardData {
   agent_history: number[];
   benchmark_history: number[];
   price_history: PriceHistoryPoint[];
+  /** Second backtest, from fresh cash on the first bar after the training split. */
+  out_of_sample?: {
+    /** Position of that bar in `price_history`. */
+    start_index: number;
+    agent_history: number[];
+    benchmark_history: number[];
+  };
 }
 
 export interface DashboardDataEnvelope {
   data: DashboardData | null;
   isLive: boolean;
-  source: "api" | "demo_fallback" | "stooq_historical";
+  source: "historical_replay" | "demo_fallback";
   fetchedAt: string;
   error?: string;
   /** Whether the payload was served from Postgres or computed in this process. */
@@ -96,6 +102,7 @@ export interface LiveReplayPoint {
   benchmark: number;
 }
 
+/** Always in `RL_TICKERS` order; `runPolicy` converts to the model's order. */
 export type ObservationVector = [
   number, // cash
   number, // AAPL shares

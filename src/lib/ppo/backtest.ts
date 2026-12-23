@@ -1,16 +1,18 @@
 /**
  * Full-history PPO backtest, run in-process.
  *
- * This replaces the `/api/v1/dashboard-data` endpoint of the old
- * deep-rl-trading-agent FastAPI service. The trade mechanics below mirror that
- * service's loop (and the training env's `step`) exactly so the curves stay
- * comparable to the ones the hosted API used to return:
+ * The trade mechanics mirror the training env's `step`:
  *
  *   1. observe `[cash, shares, prices]` at day i
  *   2. softmax the policy output into target portfolio weights
  *   3. rebalance to those weights at day i's close, paying `TRANSACTION_COST`
- *      on the absolute traded notional
+ *      on the notional of every leg
  *   4. mark the book to day i+1's close
+ *
+ * Step 3 is the one deliberate difference. The training env charges the cost on
+ * the *net* cash flow, and in a rebalance the sells pay for the buys, so it nets
+ * to almost nothing: $100 in fees over ten years of daily trading. Pass
+ * `feeBasis: "net"` to reproduce the notebook's numbers.
  */
 
 import { INITIAL_BALANCE, RL_TICKERS, TRANSACTION_COST } from "@/lib/constants";
@@ -80,10 +82,18 @@ function benchmarkHistory(rows: BacktestBar[], startingCash: number): number[] {
   return rows.map((row) => dot(sharesPerStock, pricesVector(row)));
 }
 
+export interface BacktestOptions {
+  /** What `TRANSACTION_COST` applies to. Default "gross": every leg pays. */
+  feeBasis?: "gross" | "net";
+}
+
 export function runPpoBacktest(
   rows: BacktestBar[],
   startingCash: number = INITIAL_BALANCE,
+  options: BacktestOptions = {},
 ): PpoBacktestResult {
+  const feeBasis = options.feeBasis ?? "gross";
+
   if (rows.length < 2) {
     return {
       agent_history: rows.length === 1 ? [startingCash] : [],
@@ -113,7 +123,11 @@ export function runPpoBacktest(
     const targetShares = prices.map((p, k) => (portfolioValue * allocations[k]) / p);
     const sharesToTrade = targetShares.map((ts, k) => ts - shares[k]);
     const tradeValue = dot(sharesToTrade, prices);
-    const fees = TRANSACTION_COST * Math.abs(tradeValue);
+    const feeNotional =
+      feeBasis === "net"
+        ? Math.abs(tradeValue)
+        : sharesToTrade.reduce((sum, s, k) => sum + Math.abs(s * prices[k]), 0);
+    const fees = TRANSACTION_COST * feeNotional;
 
     cash -= tradeValue + fees;
     shares = targetShares;

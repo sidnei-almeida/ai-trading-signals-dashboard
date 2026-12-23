@@ -175,7 +175,7 @@ export function useDashboardBoot() {
         message = [
           "Historical market data not found.",
           "Expected local file: data/market/prices.csv",
-          "Run: npm run data:stooq",
+          "Run: npm run data:refresh",
         ].join(" ");
       }
 

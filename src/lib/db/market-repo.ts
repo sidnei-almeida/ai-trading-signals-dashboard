@@ -1,7 +1,7 @@
 import { RL_TICKERS } from "@/lib/constants";
 import { getSql } from "@/lib/db/client";
 import type { MarketDataRow, OhlcvBar } from "@/lib/market-csv";
-import type { Ticker } from "@/types/rl-trading";
+import type { DataSource, Ticker } from "@/types/rl-trading";
 
 /** Bars per statement — keeps each HTTP request to Neon a sane size. */
 const UPSERT_CHUNK = 5000;
@@ -11,6 +11,14 @@ export interface MarketBarsSummary {
   firstDate: string | null;
   lastDate: string | null;
   source: string | null;
+}
+
+/** Prefix `scripts/refresh-market-data.py` writes to `market_bars.source`. */
+const YAHOO_SOURCE_PREFIX = "Yahoo Finance";
+
+/** Map a stored `source` label to the typed provenance the UI shows. */
+export function dataSourceFromLabel(source: string | null): DataSource {
+  return source?.startsWith(YAHOO_SOURCE_PREFIX) ? "yfinance" : "csv_fallback";
 }
 
 function toIsoDate(value: unknown): string {

@@ -42,19 +42,13 @@ export function useDashboardActions() {
         isLive: health.isLive,
       });
       setDashboard(dashboard);
-      const label =
-        dashboard.source === "stooq_historical"
-          ? "Stooq Historical Data"
-          : dashboard.isLive
-            ? "FinSight API"
-            : "Market Data";
       addActivity({
         id: `refresh-${Date.now()}`,
         time: new Date().toISOString(),
-        source: label,
+        source: "Market Data",
         symbol: "PORTFOLIO",
         event:
-          dashboard.source === "stooq_historical"
+          dashboard.source === "historical_replay"
             ? "Historical market data loaded"
             : "Market data refreshed",
         signal: "—",

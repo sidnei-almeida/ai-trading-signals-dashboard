@@ -121,27 +121,23 @@ export function rebalanceToTargets(
   targetWeights: number[],
 ): PortfolioState {
   const total = portfolioValue(portfolio.cash, portfolio.shares, prices);
-  let cash = portfolio.cash;
-  const shares = { ...portfolio.shares };
 
-  const targetShares = RL_TICKERS.map((t, i) => {
-    const targetValue = total * (targetWeights[i] ?? 0);
-    return targetValue / prices[t];
-  });
-
-  const tradeValue = RL_TICKERS.reduce((sum, t, i) => {
-    const delta = targetShares[i] - shares[t];
-    return sum + delta * prices[t];
+  // Every leg pays, buys and sells alike.
+  const tradedNotional = RL_TICKERS.reduce((sum, t, i) => {
+    const target = total * (targetWeights[i] ?? 0);
+    return sum + Math.abs(target - portfolio.shares[t] * prices[t]);
   }, 0);
-  const fees = TRANSACTION_COST * Math.abs(tradeValue);
 
-  for (let i = 0; i < RL_TICKERS.length; i++) {
-    const t = RL_TICKERS[i];
-    const deltaShares = targetShares[i] - shares[t];
-    cash -= deltaShares * prices[t];
-    shares[t] = targetShares[i];
-  }
-  cash -= fees;
+  // Taken out before sizing, so a fully invested target cannot overdraw cash.
+  const investable = total - TRANSACTION_COST * tradedNotional;
+
+  const shares = {} as Record<Ticker, number>;
+  let cash = investable;
+  RL_TICKERS.forEach((t, i) => {
+    const targetValue = investable * (targetWeights[i] ?? 0);
+    shares[t] = targetValue / prices[t];
+    cash -= targetValue;
+  });
 
   return {
     cash: Math.max(0, cash),
@@ -160,7 +156,7 @@ export function benchmarkValueAtRow(
   );
 }
 
-export class StooqReplayEngine {
+export class ReplayEngine {
   private index = 0;
   private portfolio: PortfolioState;
   private readonly benchmarkShares: Record<Ticker, number>;

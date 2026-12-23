@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 
 import { hasDatabase } from "@/lib/db/client";
-import { loadMarketBars } from "@/lib/db/market-repo";
-import { RL_TICKERS } from "@/lib/constants";
+import {
+  dataSourceFromLabel,
+  getMarketBarsSummary,
+  loadMarketBars,
+} from "@/lib/db/market-repo";
+import { MARKET_DATA_MISSING_MESSAGE, RL_TICKERS } from "@/lib/constants";
 import { loadMarketData, type MarketDataPayload } from "@/lib/market-csv";
-import { MARKET_DATA_MISSING_MESSAGE } from "@/lib/stooq-dashboard";
 
 /**
  * Bars for Market Watch. Served from Postgres once the dashboard boot has
@@ -14,11 +17,14 @@ import { MARKET_DATA_MISSING_MESSAGE } from "@/lib/stooq-dashboard";
 async function loadPayload(): Promise<MarketDataPayload> {
   if (hasDatabase()) {
     try {
-      const rows = await loadMarketBars();
+      const [rows, summary] = await Promise.all([
+        loadMarketBars(),
+        getMarketBarsSummary(),
+      ]);
       if (rows.length > 0) {
         return {
           source: "Neon Postgres (market_bars)",
-          dataSource: "stooq_historical",
+          dataSource: dataSourceFromLabel(summary.source),
           tickers: [...RL_TICKERS],
           rows,
         };

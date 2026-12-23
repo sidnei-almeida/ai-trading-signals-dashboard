@@ -26,13 +26,13 @@ export function PortfolioContributionSection() {
     <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
       <Panel
         title="Asset Contribution"
-        subtitle="Ticker returns · Stooq historical · weight-weighted estimate"
+        subtitle="Ticker returns · Yahoo Finance · weight-weighted estimate"
         className="h-full min-h-[320px]"
         bodyClassName="flex h-full min-h-0 flex-col gap-3"
       >
         {a.tickerReturns.length === 0 ? (
           <p className="text-xs text-zinc-500">
-            Market rows unavailable. Run npm run data:stooq.
+            Market rows unavailable. Run npm run data:refresh.
           </p>
         ) : (
           <AssetContributionContent rows={a.tickerReturns} />

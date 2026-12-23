@@ -290,6 +290,9 @@
 
 .dashboard-app .dash-topbar-title {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-sora), sans-serif;
   font-size: 15px;
   font-weight: 600;
@@ -316,7 +319,8 @@
   gap: 4px;
 }
 
-@media (min-width: 1280px) {
+/* Below this the badges have no room beside the title and the controls. */
+@media (min-width: 2000px) {
   .dashboard-app .topbar-nav-tabs {
     display: flex;
   }

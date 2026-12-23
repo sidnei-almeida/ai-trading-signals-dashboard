@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Panel } from "@/components/dashboard/panel";
 import { SettingRow, SpecLine } from "@/components/settings/settings-form";
 import { fetchMarketDataBff } from "@/lib/api-bff";
+import { describeCoverage } from "@/lib/data-freshness";
 import { dataSourceDisplayLabel } from "@/lib/market-watch";
 import { useReplayEngine } from "@/hooks/use-replay-engine";
 import { useDashboardStore } from "@/store/dashboard-store";
@@ -18,22 +19,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-
-/** "2026-09-02 · 1 day old" — makes a stale ingest obvious at a glance. */
-function describeCoverage(lastDate: string): string {
-  const last = new Date(`${lastDate}T00:00:00Z`);
-  const today = new Date();
-  const days = Math.floor(
-    (Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) -
-      last.getTime()) /
-      86_400_000,
-  );
-  if (!Number.isFinite(days)) return lastDate;
-  if (days <= 0) return `${lastDate} · today`;
-  if (days === 1) return `${lastDate} · 1 day old`;
-  if (days < 90) return `${lastDate} · ${days} days old`;
-  return `${lastDate} · ${Math.floor(days / 30)} months old`;
-}
 
 export function SettingsReplayDataCard() {
   const { settings, setSettings, dashboard, replayActive, replayIndex, replayTotal } =
@@ -72,7 +57,7 @@ export function SettingsReplayDataCard() {
   return (
     <Panel
       title="Replay & Data Source"
-      subtitle="Historical market replay · local CSV"
+      subtitle="Historical market replay · Yahoo Finance"
       className="h-full"
       bodyClassName="flex h-full min-h-0 flex-col gap-3 p-3"
     >

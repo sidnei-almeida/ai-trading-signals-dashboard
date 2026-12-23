@@ -11,7 +11,7 @@ import type { PriceHistoryPoint } from "@/types/rl-trading";
 
 import { resolveFromDashboard } from "@/lib/allocation-targets";
 import { fetchMarketDataBff } from "@/lib/api-bff";
-import { INITIAL_BALANCE } from "@/lib/constants";
+import { INITIAL_BALANCE, MARKET_DATA_MISSING_MESSAGE } from "@/lib/constants";
 import {
   buildHoldingsRows,
   calculateAllocationDrift,
@@ -110,7 +110,7 @@ export function usePortfolioAnalyticsInternal(): PortfolioAnalyticsResult {
         ready: false as const,
         message:
           marketError ??
-          "Historical market data not found. Run npm run data:stooq.",
+          MARKET_DATA_MISSING_MESSAGE,
         marketError,
       };
     }

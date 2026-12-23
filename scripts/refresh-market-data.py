@@ -89,6 +89,19 @@ def validate(raw: pd.DataFrame | None, now: datetime) -> pd.DataFrame:
     return complete
 
 
+def report_recent_gaps(bars: pd.DataFrame) -> None:
+    """Name recent weekdays without a bar: a holiday, or Yahoo running late.
+
+    Not an error. Yahoo sometimes publishes a day's bar a day late, and because
+    every run downloads the full history the next one picks it up.
+    """
+    recent = pd.bdate_range(end=bars.index[-1], periods=8)
+    gaps = [day.date().isoformat() for day in recent if day not in bars.index]
+    if gaps:
+        prefix = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "note: "
+        print(f"{prefix}No bar for {', '.join(gaps)} (holiday, or not published yet)")
+
+
 def download() -> pd.DataFrame:
     attempts = len(RETRY_WAITS_SECONDS) + 1
     for attempt in range(1, attempts + 1):
@@ -187,6 +200,7 @@ def main() -> None:
     bars = download()
     print(f"{len(bars)} trading days, {bars.index[0].date()} to {bars.index[-1].date()}")
     print(bars["Close"].tail(3).round(2).to_string())
+    report_recent_gaps(bars)
 
     if args.csv:
         write_csv(bars, args.csv)

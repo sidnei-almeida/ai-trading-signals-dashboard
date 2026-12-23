@@ -5,7 +5,7 @@ import type { DashboardData, Ticker } from "@/types/rl-trading";
 export function validateMarketPayload(payload: MarketDataPayload): void {
   if (!payload.rows.length) {
     throw new Error(
-      "Historical market data not found. Run npm run data:stooq or verify MARKET_DATA_SP500_CSV_URL.",
+      "Historical market data not found. Run npm run data:refresh or verify MARKET_DATA_SP500_CSV_URL.",
     );
   }
 
