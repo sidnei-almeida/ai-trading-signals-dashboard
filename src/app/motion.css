@@ -155,12 +155,12 @@
 @keyframes row-in {
   from {
     opacity: 0;
-    background-color: rgba(185, 107, 48, 0.22);
+    background-color: var(--emerald);
     transform: translateY(-8px);
   }
   40% {
     opacity: 1;
-    background-color: rgba(185, 107, 48, 0.14);
+    background-color: var(--emerald);
     transform: none;
   }
 }

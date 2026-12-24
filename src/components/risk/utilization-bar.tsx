@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 
 const fillTone: Record<RiskLevel, string> = {
   ok: "bg-emerald-500/70",
-  near: "bg-amber-500/75",
-  breach: "bg-red-500/75",
+  near: "bg-[var(--earth)]",
+  breach: "bg-[var(--negative)]",
 };
 
 export function UtilizationBar({

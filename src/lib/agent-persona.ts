@@ -27,8 +27,8 @@ export const AGENT_PERSONA: Record<StrategyMode, AgentPersonaPresentation> = {
     label: "Aggressive",
     posture: "Assertive posture · higher exposure · faster rebalancing",
     accent: "text-[var(--earth)]",
-    ring: "border-[rgba(185,107,48,0.3)]",
-    surface: "bg-[rgba(185,107,48,0.1)]",
+    ring: "border-[rgba(185,107,48,0.45)]",
+    surface: "bg-[rgba(40,65,57,0.3)]",
   },
 };
 

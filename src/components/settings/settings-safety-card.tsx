@@ -62,9 +62,9 @@ function ControlButton({
         "h-auto max-h-12 min-h-8 w-full grow justify-start text-xs",
         variant === "standard" && "border-zinc-700/80 hover:bg-zinc-800/50",
         variant === "destructive" &&
-          "border-red-500/40 bg-red-950/15 text-red-300/95 hover:bg-red-950/35",
+          "border-red-500/40 bg-[var(--noir-3)] text-red-300/95 hover:border-red-400/70 hover:bg-[var(--noir-3)]",
         variant === "serious" &&
-          "border-amber-500/35 bg-amber-950/10 text-amber-300/90 hover:bg-amber-950/25",
+          "border-[rgba(185,107,48,0.45)] bg-[var(--noir-3)] text-amber-300/90 hover:border-[var(--earth)] hover:bg-[var(--noir-3)]",
         className,
       )}
       onClick={onClick}
@@ -165,7 +165,7 @@ export function SettingsSafetyCard() {
           >
             Reset guardrails
           </ControlButton>
-          <div className="mt-1 rounded-md border border-red-500/15 bg-red-950/10 px-2.5 py-2">
+          <div className="mt-1 rounded-md border border-red-500/20 px-2.5 py-2">
             <p className="text-[10px] leading-snug text-zinc-500">
               Emergency stop halts agent and replay immediately. Guardrails restore to{" "}
               <span className="text-zinc-400">{modeLabel}</span> mode presets.

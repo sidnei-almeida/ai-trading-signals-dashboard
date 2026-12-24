@@ -60,7 +60,7 @@ export function RejectedRecommendationsPanel() {
           {rejected.map((r) => (
             <li
               key={r.id}
-              className="rounded border border-red-500/20 bg-red-950/20 px-2.5 py-2 text-[11px] text-red-300/90"
+              className="rounded border border-red-500/30 bg-[var(--noir-3)] px-2.5 py-2 text-[11px] text-red-300/90"
             >
               <span className="font-mono font-medium">{r.ticker}</span>
               <span className="text-red-400/60"> · </span>

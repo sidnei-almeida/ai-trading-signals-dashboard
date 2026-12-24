@@ -39,11 +39,10 @@ export function SettingsOperatingModeCard({
               key={mode}
               type="button"
               onClick={() => onModeChange(mode)}
+              aria-pressed={selected}
               className={cn(
-                "row-span-3 grid grid-rows-subgrid gap-y-0 rounded-md border px-2.5 py-2 text-left transition-colors",
-                selected
-                  ? "border-amber-500/40 bg-amber-950/25"
-                  : "border-zinc-800/80 bg-zinc-950/40 hover:border-zinc-700",
+                "mode-option row-span-3 grid grid-rows-subgrid gap-y-0 rounded-md border px-2.5 py-2 text-left",
+                selected ? "is-active" : "border-zinc-800/80 bg-zinc-950/40 hover:border-zinc-700",
               )}
             >
               <p className="text-[11px] font-medium text-zinc-200">{cfg.label}</p>

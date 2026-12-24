@@ -16,7 +16,7 @@ function PortfolioPageContent() {
 
   if (!analytics.ready) {
     return (
-      <Alert className="border-amber-500/30 bg-amber-950/20">
+      <Alert className="border-[rgba(185,107,48,0.45)] bg-[var(--noir-2)]">
         <Info className="size-4 text-amber-400" />
         <AlertTitle>Paper Portfolio Analytics</AlertTitle>
         <AlertDescription className="text-amber-100/70">
