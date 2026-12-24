@@ -39,7 +39,7 @@ export function PolicyDiagnosticsCard() {
       className="h-full"
       bodyClassName="flex h-full min-h-0 flex-col gap-3 p-3"
     >
-      <div className="grid grid-cols-3 gap-2 rounded-md border border-zinc-800/70 bg-zinc-950/40 px-2.5 py-2">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-5 rounded-md border border-zinc-800/70 bg-zinc-950/40 px-2.5 py-2">
         <div>
           <p className="text-[10px] text-zinc-500">Request status</p>
           <p className={cn("mt-0.5 font-mono text-[11px] font-medium", statusTone)}>

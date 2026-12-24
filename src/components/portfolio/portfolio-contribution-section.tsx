@@ -25,7 +25,7 @@ export function PortfolioContributionSection() {
   if (!a.ready) return null;
 
   return (
-    <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
       <Panel
         title="Asset Contribution"
         subtitle="Ticker returns · Yahoo Finance · weight-weighted estimate"

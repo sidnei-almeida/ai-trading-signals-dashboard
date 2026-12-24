@@ -13,7 +13,7 @@ export function SettingsDeveloperDiagnostics() {
       className="dash-panel"
       triggerClassName="px-4 py-2.5 text-[11px] font-semibold tracking-wider text-zinc-400"
     >
-      <div className="grid gap-2 border-t border-zinc-800/80 px-4 py-3 font-mono text-[10px] text-zinc-500 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 border-t border-zinc-800/80 px-4 py-3 font-mono text-[10px] text-zinc-500 sm:grid-cols-2 lg:grid-cols-4">
         <p>
           Health: {health?.status ?? "—"} · live={String(health?.isLive ?? false)}
         </p>

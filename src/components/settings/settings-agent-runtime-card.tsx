@@ -35,7 +35,7 @@ export function SettingsAgentRuntimeCard() {
       className="h-full"
       bodyClassName="flex h-full min-h-0 flex-col gap-3 p-3"
     >
-      <div className="grid gap-1.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         <SpecLine label="Model" value={POLICY_MODEL_INFO.algorithm} />
         <SpecLine label="Runtime" value={POLICY_MODEL_INFO.runtime} />
         <SpecLine label="Observation dim" value={String(POLICY_MODEL_INFO.observationDim)} />

@@ -40,9 +40,12 @@
     box-shadow 0.35s var(--ease-glide);
 }
 
-.dashboard-app :is(.kpi-card, .dash-kpi):hover {
-  translate: 0 -3px;
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+/* Not on touch, where a tap would leave the card lifted. */
+@media (hover: hover) {
+  .dashboard-app :is(.kpi-card, .dash-kpi):hover {
+    translate: 0 -3px;
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+  }
 }
 
 /* Bars grow from their base with a small overshoot. */

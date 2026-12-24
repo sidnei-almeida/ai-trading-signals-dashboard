@@ -26,7 +26,7 @@ export function PortfolioExposureRow() {
   const underweight = [...a.drift].sort((x, y) => x.delta - y.delta)[0];
 
   return (
-    <div className="grid items-stretch gap-5 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
       <Panel title="Current Exposure" subtitle="Simulated holdings · latest bar" bodyClassName="flex flex-col">
         <Table fill className="dashboard-table-compact">
           <TableHeader>

@@ -30,7 +30,7 @@ export function SettingsOperatingModeCard({
       bodyClassName="flex h-full min-h-0 flex-col gap-3 p-3"
     >
       <AgentModePersona mode={strategyMode} className="shrink-0" />
-      <div className="grid grow gap-1.5 sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
+      <div className="grid grid-cols-1 grow gap-1.5 sm:grid-cols-3 sm:grid-rows-[auto_auto_1fr]">
         {STRATEGY_MODE_ORDER.map((mode) => {
           const cfg = getOperatingModeConfig(mode);
           const selected = strategyMode === mode;

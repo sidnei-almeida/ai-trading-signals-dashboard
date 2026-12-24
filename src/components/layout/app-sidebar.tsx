@@ -17,7 +17,7 @@ import {
 import { BrandLogoMark } from "@/components/brand/brand-logo-mark";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Hint } from "@/components/ui/tooltip";
-import { getOperatingModeConfig, STRATEGY_MODE_ORDER } from "@/lib/operating-modes";
+import { getOperatingModeConfig, STRATEGY_MODE_ORDER, MODE_ABBREV } from "@/lib/operating-modes";
 import { useDashboardStore } from "@/store/dashboard-store";
 import type { StrategyMode } from "@/types/rl-trading";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,8 @@ type NavItem = {
   href: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
+  /** Shown under the icon in the phone's bottom bar. */
+  short?: string;
   badge?: NavBadge;
 };
 
@@ -52,11 +54,12 @@ const navGroups: NavGroup[] = [
       {
         href: "/policy",
         label: "Policy Inference",
+        short: "Policy",
         icon: BrainCircuit,
         badge: { text: "PPO", variant: "filled" },
       },
-      { href: "/risk", label: "Risk Controls", icon: Shield },
-      { href: "/watch", label: "Market Watch", icon: Activity },
+      { href: "/risk", label: "Risk Controls", short: "Risk", icon: Shield },
+      { href: "/watch", label: "Market Watch", short: "Market", icon: Activity },
     ],
   },
   {
@@ -65,19 +68,14 @@ const navGroups: NavGroup[] = [
   },
 ];
 
-const MODE_ABBREV: Record<StrategyMode, string> = {
-  conservative: "Cons",
-  balanced: "Bal",
-  aggressive: "Agg",
-};
-
 function isNavActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  // Rendered only after the boot screen, so the window is always there.
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1024);
   const { strategyMode, setStrategyMode, addActivity, agentState } = useDashboardStore();
 
   const modeConfig = getOperatingModeConfig(strategyMode);
@@ -138,11 +136,14 @@ export function AppSidebar() {
       </div>
 
       <nav className="sidebar-nav" aria-label="Primary">
-        <ScrollArea className="size-full">
+        <ScrollArea
+          className="size-full"
+          viewportClassName="[&>div]:flex! md:[&>div]:block!"
+        >
           {navGroups.map((group) => (
             <div key={group.label} className="sidebar-nav-group">
               <p className="sidebar-nav-group-label">{group.label}</p>
-              {group.items.map(({ href, label, icon: Icon, badge }) => {
+              {group.items.map(({ href, label, short, icon: Icon, badge }) => {
                 const active = isNavActive(pathname, href);
                 return (
                   <Hint key={href} text={label} side="right" enabled={collapsed}>
@@ -155,6 +156,7 @@ export function AppSidebar() {
                         <Icon />
                       </span>
                       <span className="sidebar-nav-label">{label}</span>
+                      <span className="sidebar-nav-short">{short ?? label}</span>
                       {badge ? (
                         <span
                           className={cn(

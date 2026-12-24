@@ -459,3 +459,64 @@
 .sidebar.collapsed .sidebar-footer-user {
   justify-content: center;
 }
+
+.sidebar-nav-short {
+  display: none;
+}
+
+/* —— Phone: a bar of icons at the bottom, within reach of the thumb —— */
+@media (max-width: 767px) {
+  .dashboard-sidebar.sidebar,
+  .dashboard-sidebar.sidebar.collapsed {
+    order: 1;
+    width: 100%;
+    border-top: 1px solid rgba(128, 144, 118, 0.15);
+    border-right: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .sidebar-logo,
+  .sidebar-status,
+  .sidebar-mode,
+  .sidebar-footer,
+  .sidebar-nav-group-label,
+  .sidebar-nav-label,
+  .sidebar-nav-badge {
+    display: none;
+  }
+
+  .sidebar-nav {
+    padding: 4px 6px;
+  }
+
+  .sidebar-nav-group {
+    display: contents;
+  }
+
+  .sidebar-nav-item {
+    min-width: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 9px 2px 7px;
+  }
+
+  .sidebar-nav-item.is-active::before {
+    top: 0;
+    left: 32%;
+    width: 36%;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+  }
+
+  .sidebar-nav-icon svg {
+    margin: 0 auto;
+  }
+
+  .sidebar-nav-short {
+    display: block;
+    font-size: 10px;
+    line-height: 1;
+  }
+}

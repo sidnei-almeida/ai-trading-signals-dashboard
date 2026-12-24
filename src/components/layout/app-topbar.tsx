@@ -169,7 +169,7 @@ export function AppTopbar() {
             disabled={agentState === "running"}
           >
             <Play className="size-3.5" />
-            Start Agent
+            <span className="btn-label">Start Agent</span>
           </button>
           <button
             type="button"
@@ -181,7 +181,7 @@ export function AppTopbar() {
             disabled={agentState !== "running"}
           >
             <Pause className="size-3.5" />
-            Pause
+            <span className="btn-label">Pause</span>
           </button>
           <button
             type="button"
@@ -193,7 +193,7 @@ export function AppTopbar() {
             }}
           >
             <RotateCcw className="size-3.5" />
-            Reset Session
+            <span className="btn-label">Reset Session</span>
           </button>
           <button
             type="button"
@@ -204,7 +204,7 @@ export function AppTopbar() {
             }}
           >
             <Scale className="size-3.5" />
-            Rebalance Simulation
+            <span className="btn-label">Rebalance Simulation</span>
           </button>
           <button
             type="button"
@@ -215,7 +215,7 @@ export function AppTopbar() {
             }}
           >
             <Square className="size-3.5" />
-            Emergency Stop
+            <span className="btn-label">Emergency Stop</span>
           </button>
           <button
             type="button"
@@ -237,7 +237,7 @@ export function AppTopbar() {
               : ""}
           </span>
         </span>
-        <span>
+        <span className="max-md:hidden">
           <span className="label">Policy:</span>
           <span
             className={cn(
@@ -250,7 +250,7 @@ export function AppTopbar() {
               : "In-process · Offline"}
           </span>
         </span>
-        <span>
+        <span className="max-md:hidden">
           <span className="label">Mode:</span>
           <span className="value">{OPERATING_MODES[strategyMode].label}</span>
         </span>

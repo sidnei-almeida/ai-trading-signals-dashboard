@@ -12,7 +12,7 @@ export function PortfolioRiskRow() {
   if (!a.ready) return null;
 
   return (
-    <div className="grid items-stretch gap-5 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
       <Panel
         title="Drawdown Analysis"
         subtitle="Peak-to-trough · paper portfolio"

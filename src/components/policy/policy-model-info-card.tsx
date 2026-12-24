@@ -23,13 +23,14 @@ export function PolicyModelInfoCard({ onRunInference }: { onRunInference: () => 
       className="h-full"
       bodyClassName="flex h-full min-h-0 flex-col justify-between p-3"
     >
-      <div className="grid grow auto-rows-fr grid-cols-2 gap-2">
+      <div className="grid grow grid-cols-2 md:auto-rows-fr gap-2">
         <MetricTile label="Algorithm" value={POLICY_MODEL_INFO.algorithm} />
         <MetricTile label="Runtime" value={POLICY_MODEL_INFO.runtime} />
         <MetricTile label="Observation dim" value={POLICY_MODEL_INFO.observationDim} />
         <MetricTile label="Action dim" value={POLICY_MODEL_INFO.actionDim} />
-        <MetricTile label="Universe" value={universe} />
+        <MetricTile className="max-md:col-span-2" label="Universe" value={universe} />
         <MetricTile
+          className="max-md:col-span-2"
           label="Endpoint"
           value={`POST ${INFERENCE_ENDPOINT} · ${INFERENCE_RUNTIME_LABEL}`}
         />

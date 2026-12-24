@@ -27,7 +27,7 @@ export function SettingsGuardrailsCard() {
         constrain simulated rebalancing and risk exposure.
       </p>
 
-      <div className="grid grow content-evenly gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 grow content-evenly gap-3 sm:grid-cols-2">
         <SettingRow label="Max single-asset allocation" value={maxAsset}>
           <Slider
             min={10}

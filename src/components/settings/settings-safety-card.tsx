@@ -135,7 +135,7 @@ export function SettingsSafetyCard() {
         />
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 min-h-0 flex-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <SectionLabel>Session actions</SectionLabel>
           <ControlButton
@@ -178,7 +178,7 @@ export function SettingsSafetyCard() {
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Reset impact
         </p>
-        <ul className="grid gap-1 text-[10px] leading-snug text-zinc-600 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-1 text-[10px] leading-snug text-zinc-600 sm:grid-cols-2">
           <li>· Session reset clears replay and activity</li>
           <li>· Historical backtest curve preserved</li>
           <li>· Guardrails restorable to mode defaults</li>

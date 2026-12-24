@@ -27,7 +27,7 @@ function signalTone(bias: TickerBias): string {
 }
 
 const tableClass =
-  "market-watch-table w-full table-fixed [&_[data-slot=table-head]]:h-9 [&_[data-slot=table-head]]:border-b [&_[data-slot=table-head]]:border-zinc-800/90 [&_[data-slot=table-head]]:px-2 [&_[data-slot=table-head]]:py-2 [&_[data-slot=table-head]]:text-[10px] [&_[data-slot=table-head]]:font-medium [&_[data-slot=table-head]]:uppercase [&_[data-slot=table-head]]:tracking-wide [&_[data-slot=table-cell]]:px-2 [&_[data-slot=table-cell]]:py-2.5 [&_[data-slot=table-row]]:h-10 [&_[data-slot=table-row]]:border-zinc-800/70 [&_[data-slot=table-row]]:hover:bg-zinc-800/20";
+  "market-watch-table w-full table-fixed max-md:min-w-[480px] [&_[data-slot=table-head]]:h-9 [&_[data-slot=table-head]]:border-b [&_[data-slot=table-head]]:border-zinc-800/90 [&_[data-slot=table-head]]:px-2 [&_[data-slot=table-head]]:py-2 [&_[data-slot=table-head]]:text-[10px] [&_[data-slot=table-head]]:font-medium [&_[data-slot=table-head]]:uppercase [&_[data-slot=table-head]]:tracking-wide [&_[data-slot=table-cell]]:px-2 [&_[data-slot=table-cell]]:py-2.5 [&_[data-slot=table-row]]:h-10 [&_[data-slot=table-row]]:border-zinc-800/70 [&_[data-slot=table-row]]:hover:bg-zinc-800/20";
 
 export function MarketWatchTable({
   rows,

@@ -19,12 +19,12 @@ export default function MarketWatchPage() {
 
       <MarketKpiStrip />
 
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
+      <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
         <MarketWatchPageTable />
         <MarketSummaryPanel />
       </div>
 
-      <div className="grid grow items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
+      <div className="grid grid-cols-1 grow items-stretch gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)]">
         <PriceTrendPanel />
         <SignalBreakdownPanel />
       </div>

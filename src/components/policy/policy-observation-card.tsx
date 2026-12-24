@@ -75,9 +75,14 @@ export function PolicyObservationCard({
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
           Latest prices
         </p>
-        <div className="grid grow auto-rows-fr grid-cols-3 gap-2 sm:grid-cols-5">
+        <div className="flex grow flex-wrap gap-2 sm:grid sm:auto-rows-fr sm:grid-cols-5">
           {RL_TICKERS.map((ticker) => (
-            <MetricTile key={ticker} label={ticker} value={formatCurrency(prices[ticker])} />
+            <MetricTile
+              key={ticker}
+              className="grow basis-[30%]"
+              label={ticker}
+              value={formatCurrency(prices[ticker])}
+            />
           ))}
         </div>
       </div>

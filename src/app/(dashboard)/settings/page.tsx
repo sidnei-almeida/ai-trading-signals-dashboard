@@ -41,13 +41,13 @@ export default function SettingsPage() {
         </p>
       </header>
 
-      <div className="grid grow items-stretch gap-4 lg:grid-cols-[1.1fr_1.3fr_1.1fr]">
+      <div className="grid grid-cols-1 grow items-stretch gap-4 lg:grid-cols-[1.1fr_1.3fr_1.1fr]">
         <SettingsOperatingModeCard onModeChange={onModeChange} />
         <SettingsGuardrailsCard />
         <SettingsApiSessionCard />
       </div>
 
-      <div className="grid grow items-stretch gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 grow items-stretch gap-4 lg:grid-cols-3">
         <SettingsReplayDataCard />
         <SettingsAgentRuntimeCard />
         <SettingsSafetyCard />

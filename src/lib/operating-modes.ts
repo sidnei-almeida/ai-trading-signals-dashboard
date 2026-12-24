@@ -122,3 +122,10 @@ export function modeThesisNote(mode: StrategyMode, mainSignalHold: boolean): str
     ? "Balanced mode keeps the current allocation mix when PPO targets are close to holdings."
     : "Balanced mode applies moderate rebalancing toward PPO targets under active guardrails.";
 }
+
+/** For places too narrow for the full label. */
+export const MODE_ABBREV: Record<StrategyMode, string> = {
+  conservative: "Cons",
+  balanced: "Bal",
+  aggressive: "Agg",
+};

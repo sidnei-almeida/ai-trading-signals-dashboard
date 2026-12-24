@@ -27,7 +27,7 @@ export function PortfolioMainRow() {
   const agentReturn = calculateSliceReturn(view.chart.agent_history);
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
       <Panel
         title="Portfolio Performance"
         subtitle="Paper portfolio vs Buy & Hold benchmark · Yahoo Finance"
