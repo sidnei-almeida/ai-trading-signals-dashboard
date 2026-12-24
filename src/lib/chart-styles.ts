@@ -18,3 +18,12 @@ export const CHART = {
     color: "#809076",
   },
 } as const;
+
+/** Axis labels for rows with a `date`: the day on short ranges, else the month. */
+export function dateTick(rows: { date?: string }[]) {
+  const short = rows.length <= 200;
+  return (index: number | string) => {
+    const date = rows[Number(index)]?.date;
+    return (short ? date?.slice(5) : date?.slice(0, 7)) ?? "";
+  };
+}

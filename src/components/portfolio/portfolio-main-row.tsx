@@ -24,6 +24,7 @@ export function PortfolioMainRow() {
   if (!a.ready) return null;
 
   const view = viewRange(a.historical, a.liveReplayPoints, outOfSample, range);
+  const agentReturn = calculateSliceReturn(view.chart.agent_history);
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
@@ -50,8 +51,8 @@ export function PortfolioMainRow() {
         <div className="mb-2 flex flex-wrap gap-x-4 text-[11px]">
           <span className="text-zinc-500">
             Agent{" "}
-            <span className={a.agentReturn >= 0 ? "text-emerald-400" : "text-red-400"}>
-              {formatPercent(calculateSliceReturn(view.chart.agent_history))}
+            <span className={agentReturn >= 0 ? "text-emerald-400" : "text-red-400"}>
+              {formatPercent(agentReturn)}
             </span>
           </span>
           <span className="text-zinc-500">

@@ -11,7 +11,7 @@ import {
 } from "recharts";
 
 import { ChartFrame } from "@/components/charts/chart-frame";
-import { CHART } from "@/lib/chart-styles";
+import { CHART, dateTick } from "@/lib/chart-styles";
 import { formatPercent } from "@/lib/format";
 import type { DrawdownPoint } from "@/lib/portfolio-analytics";
 
@@ -27,7 +27,7 @@ export function DrawdownChart({ series }: { series: DrawdownPoint[] }) {
         <CartesianGrid stroke={CHART.grid} vertical={false} />
         <XAxis
           dataKey="i"
-          tickFormatter={(i) => data[Number(i)]?.date?.slice(0, 7) ?? ""}
+          tickFormatter={dateTick(data)}
           minTickGap={48}
           tick={{ fill: CHART.axis, fontSize: 9, fontFamily: "var(--font-ibm-plex-mono)" }}
           tickLine={false}

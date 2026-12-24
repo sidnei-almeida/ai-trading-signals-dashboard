@@ -15,7 +15,7 @@ import {
 
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { firstUnseenIndex } from "@/lib/chart-range";
-import { CHART } from "@/lib/chart-styles";
+import { CHART, dateTick } from "@/lib/chart-styles";
 import { formatCompactCurrency } from "@/lib/format";
 import type { HistoricalChartSnapshot, LiveReplayPoint } from "@/types/rl-trading";
 import { cn } from "@/lib/utils";
@@ -88,7 +88,7 @@ export function PerformanceChart({
           <CartesianGrid stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="i"
-            tickFormatter={(i) => chartData[Number(i)]?.date?.slice(0, 7) ?? ""}
+            tickFormatter={dateTick(chartData)}
             minTickGap={48}
             tick={{ fill: CHART.axis, fontSize: 9, fontFamily: "var(--font-ibm-plex-mono)" }}
             tickLine={false}
