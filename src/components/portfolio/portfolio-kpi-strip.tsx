@@ -1,5 +1,6 @@
 "use client";
 
+import { RollingText } from "@/components/dashboard/rolling-text";
 import { usePortfolioAnalytics } from "@/hooks/use-portfolio-analytics";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ function Kpi({
           tone === "muted" && "is-muted",
         )}
       >
-        {value}
+        <RollingText text={value} />
       </p>
     </div>
   );

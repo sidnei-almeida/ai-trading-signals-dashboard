@@ -62,6 +62,7 @@ export function PortfolioMainRow() {
           </span>
         </div>
         <PerformanceChart
+          key={range}
           historical={view.chart}
           liveReplay={view.live}
           className="min-h-[340px]"

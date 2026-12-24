@@ -161,6 +161,7 @@ export function PerformancePanel() {
         </div>
       </div>
       <PerformanceChart
+        key={range}
         historical={view.chart}
         liveReplay={view.live}
         replayCursorIndex={cursorIndex}

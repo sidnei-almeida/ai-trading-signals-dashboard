@@ -1,5 +1,6 @@
 "use client";
 
+import { RollingText } from "@/components/dashboard/rolling-text";
 import { useResolvedTargets } from "@/hooks/use-resolved-targets";
 import {
   countOpenPositions,
@@ -34,7 +35,7 @@ function KpiCell({
           tone === "muted" && "neutral",
         )}
       >
-        {value}
+        <RollingText text={value} />
       </p>
     </div>
   );

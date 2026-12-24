@@ -26,7 +26,7 @@ export function ChartFrame({
   className?: string;
 }) {
   return (
-    <div className={cn("relative w-full grow", className)}>
+    <div className={cn("chart-frame relative w-full grow", className)}>
       {/* Out of flow, so the chart follows the card and never stretches it. */}
       <div className="absolute inset-0">
         <ResponsiveContainer

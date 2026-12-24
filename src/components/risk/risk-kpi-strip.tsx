@@ -1,5 +1,6 @@
 "use client";
 
+import { RollingText } from "@/components/dashboard/rolling-text";
 import { useResolvedTargets } from "@/hooks/use-resolved-targets";
 import { buildRiskContext } from "@/lib/risk-metrics";
 import { formatAllocation, formatPercentPlain } from "@/lib/format";
@@ -26,7 +27,7 @@ function KpiCell({
           tone === "warning" && "is-warning",
         )}
       >
-        {value}
+        <RollingText text={value} />
       </p>
     </div>
   );
@@ -38,7 +39,7 @@ export function RiskKpiStrip() {
 
   if (!data || !resolved) {
     return (
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="dash-kpi h-[72px] animate-pulse" />
         ))}
@@ -62,7 +63,7 @@ export function RiskKpiStrip() {
         : "positive";
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
       <KpiCell label="Risk status" value={kpis.overallStatus} tone={statusTone} />
       <KpiCell
         label="Risk utilization"

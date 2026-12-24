@@ -55,6 +55,7 @@ export function DrawdownChart({ series }: { series: DrawdownPoint[] }) {
           stroke={CHART.drawdown}
           fill={CHART.drawdownFill}
           strokeWidth={1.5}
+          isAnimationActive={false}
         />
       </AreaChart>
     </ChartFrame>

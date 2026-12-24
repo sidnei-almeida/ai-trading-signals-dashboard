@@ -14,7 +14,7 @@ export function ConservativePersonaIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 32 32"
-      className={cn("size-8 shrink-0", className)}
+      className={cn("agent-face size-8 shrink-0", className)}
       aria-hidden
     >
       <circle cx="16" cy="16" r="13" {...strokeProps} opacity={0.45} />
@@ -29,12 +29,14 @@ export function BalancedPersonaIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 32 32"
-      className={cn("size-8 shrink-0", className)}
+      className={cn("agent-face size-8 shrink-0", className)}
       aria-hidden
     >
       <circle cx="16" cy="16" r="13" {...strokeProps} opacity={0.45} />
-      <circle cx="11.5" cy="14" r="1.1" fill="currentColor" stroke="none" />
-      <circle cx="20.5" cy="14" r="1.1" fill="currentColor" stroke="none" />
+      <g className="agent-face-eyes">
+        <circle cx="11.5" cy="14" r="1.1" fill="currentColor" stroke="none" />
+        <circle cx="20.5" cy="14" r="1.1" fill="currentColor" stroke="none" />
+      </g>
       <path d="M12 18.5h8" {...strokeProps} />
       <path d="M16 10.5v1.8" {...strokeProps} opacity={0.55} />
     </svg>
@@ -46,13 +48,15 @@ export function AggressivePersonaIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 32 32"
-      className={cn("size-8 shrink-0", className)}
+      className={cn("agent-face size-8 shrink-0", className)}
       aria-hidden
     >
       <circle cx="16" cy="16" r="13" {...strokeProps} opacity={0.45} />
       <path d="M9.5 12.5l2.5 1M22.5 12.5l-2.5 1" {...strokeProps} />
-      <circle cx="11.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
-      <circle cx="20.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+      <g className="agent-face-eyes">
+        <circle cx="11.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+        <circle cx="20.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+      </g>
       <path d="M12 19h8" {...strokeProps} />
     </svg>
   );

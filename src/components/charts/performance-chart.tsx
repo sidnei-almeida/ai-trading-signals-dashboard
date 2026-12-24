@@ -6,6 +6,7 @@ import {
   Legend,
   Line,
   LineChart,
+  ReferenceDot,
   ReferenceLine,
   Tooltip,
   XAxis,
@@ -18,6 +19,16 @@ import { CHART } from "@/lib/chart-styles";
 import { formatCompactCurrency } from "@/lib/format";
 import type { HistoricalChartSnapshot, LiveReplayPoint } from "@/types/rl-trading";
 import { cn } from "@/lib/utils";
+
+/** Marks where the replay is now. Moves by transform, so it can glide. */
+function LivePoint({ cx, cy }: { cx?: number; cy?: number }) {
+  return (
+    <g className="live-point" style={{ transform: `translate(${cx}px, ${cy}px)` }}>
+      <circle r={3} fill={CHART.agent} className="live-point-ring" />
+      <circle r={3} fill={CHART.agent} />
+    </g>
+  );
+}
 
 export function PerformanceChart({
   historical,
@@ -158,10 +169,13 @@ export function PerformanceChart({
               name="Live Replay"
               stroke={CHART.agent}
               strokeWidth={2.5}
-              dot={{ r: 2, fill: CHART.agent }}
+              dot={false}
               connectNulls={false}
               isAnimationActive={false}
             />
+          ) : null}
+          {lastLive ? (
+            <ReferenceDot x={lastLive.index} y={lastLive.agent} shape={LivePoint} />
           ) : null}
         </LineChart>
       </ChartFrame>

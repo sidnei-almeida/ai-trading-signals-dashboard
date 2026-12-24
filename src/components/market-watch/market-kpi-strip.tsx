@@ -1,5 +1,6 @@
 "use client";
 
+import { RollingText } from "@/components/dashboard/rolling-text";
 import { useMarketWatch } from "@/hooks/use-market-watch";
 import { dataSourceDisplayLabel } from "@/lib/market-watch";
 import { formatPercent } from "@/lib/format";
@@ -24,7 +25,7 @@ function KpiCell({
           tone === "negative" && "is-negative",
         )}
       >
-        {value}
+        <RollingText text={value} />
       </p>
     </div>
   );

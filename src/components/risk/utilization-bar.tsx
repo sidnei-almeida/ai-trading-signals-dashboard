@@ -1,3 +1,4 @@
+import { FillBar } from "@/components/dashboard/fill-bar";
 import type { RiskLevel } from "@/lib/risk-metrics";
 import { cn } from "@/lib/utils";
 
@@ -14,13 +15,9 @@ export function UtilizationBar({
   utilization: number;
   status: RiskLevel;
 }) {
-  const width = Math.min(100, Math.max(0, utilization * 100));
   return (
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800/80">
-      <div
-        className={cn("h-full rounded-full transition-[width]", fillTone[status])}
-        style={{ width: `${width}%` }}
-      />
+      <FillBar percent={utilization * 100} className={cn("rounded-full", fillTone[status])} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FillBar } from "@/components/dashboard/fill-bar";
 import { AgentPersonaIcon } from "@/components/dashboard/agent-persona-icons";
 import { useResolvedTargets } from "@/hooks/use-resolved-targets";
 import { Panel } from "@/components/dashboard/panel";
@@ -120,10 +121,7 @@ export function AiSignalEnginePanel() {
         <MetricCell label="Confidence">
           <div className="flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--noir-3)]">
-              <div
-                className="h-full rounded-full bg-[var(--earth)]"
-                style={{ width: `${ai.confidence}%` }}
-              />
+              <FillBar percent={ai.confidence} className="rounded-full bg-[var(--earth)]" />
             </div>
             <span className="shrink-0 font-mono text-sm text-[var(--khaki)]">{ai.confidence}%</span>
           </div>

@@ -52,7 +52,7 @@ export function SignalExecutionFeedPanel() {
                 <TableHead className="w-[80px] text-zinc-500">Status</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="feed-rows">
               {activityLog.map((row) => (
                 <TableRow key={row.id} className="border-zinc-800/80">
                   <TableCell className="font-mono text-[10px] text-zinc-500">

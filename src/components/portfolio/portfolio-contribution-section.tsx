@@ -1,5 +1,6 @@
 "use client";
 
+import { FillBar } from "@/components/dashboard/fill-bar";
 import { Fragment } from "react";
 
 import { Panel } from "@/components/dashboard/panel";
@@ -140,7 +141,7 @@ function AssetContributionContent({ rows }: { rows: TickerReturnRow[] }) {
           Contribution breakdown
         </p>
         <div className="flex flex-col justify-center gap-2">
-          {rows.map((row) => {
+          {rows.map((row, index) => {
             const widthPct =
               (Math.abs(row.contributionEstimate) / maxContrib) * 100;
             const isPositive = row.contributionEstimate >= 0;
@@ -157,10 +158,10 @@ function AssetContributionContent({ rows }: { rows: TickerReturnRow[] }) {
                   {row.ticker}
                 </span>
                 <div className="h-2.5 w-full overflow-hidden rounded-sm bg-zinc-800/70">
-                  <div
-                    className="h-full rounded-sm transition-[width] duration-300"
+                  <FillBar
+                    percent={widthPct}
+                    index={index}
                     style={{
-                      width: `${widthPct}%`,
                       backgroundColor: isPositive
                         ? ASSET_COLORS[row.ticker]
                         : "#f87171",
@@ -282,7 +283,7 @@ function CorrelationHeatmap({
             </div>
           ))}
 
-          {RL_TICKERS.map((row) => (
+          {RL_TICKERS.map((row, rowIndex) => (
             <Fragment key={row}>
               <div
                 className="flex items-center pr-1 font-mono text-[10px] font-semibold"
@@ -290,7 +291,7 @@ function CorrelationHeatmap({
               >
                 {row}
               </div>
-              {RL_TICKERS.map((col) => {
+              {RL_TICKERS.map((col, colIndex) => {
                 const value = matrix[row][col];
                 const isDiagonal = row === col;
                 const { background, color } = correlationHeatmapCellStyle(row, col, value);
@@ -298,8 +299,9 @@ function CorrelationHeatmap({
                 return (
                   <Hint key={`${row}-${col}`} text={`${row} ↔ ${col}: ${value.toFixed(3)}`}>
                     <div
-                      className="flex min-h-[44px] items-center justify-center rounded-sm border font-mono text-xs tabular-nums transition-colors"
+                      className="pop-in flex min-h-[44px] items-center justify-center rounded-sm border font-mono text-xs tabular-nums transition-colors"
                       style={{
+                        animationDelay: `${300 + (rowIndex + colIndex) * 55}ms`,
                         background,
                         color,
                         borderColor: isDiagonal

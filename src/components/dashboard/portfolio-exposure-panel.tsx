@@ -1,5 +1,6 @@
 "use client";
 
+import { FillBar } from "@/components/dashboard/fill-bar";
 import { Panel } from "@/components/dashboard/panel";
 import { RL_TICKERS } from "@/lib/constants";
 import { topWeightedTicker } from "@/lib/dashboard-math";
@@ -29,9 +30,8 @@ const BAR_COLORS: Record<Ticker, string> = {
 function ExposureAllocationChart({ weights }: { weights: AllocationWeights }) {
   return (
     <div className="flex h-full w-full min-h-0 flex-col justify-evenly gap-1.5">
-      {RL_TICKERS.map((ticker) => {
+      {RL_TICKERS.map((ticker, index) => {
         const weight = weights[ticker] ?? 0;
-        const widthPct = Math.min(100, Math.max(0, weight * 100));
 
         return (
           <div
@@ -43,12 +43,10 @@ function ExposureAllocationChart({ weights }: { weights: AllocationWeights }) {
             </span>
             <div className="h-3.5 w-full overflow-hidden rounded-sm bg-zinc-800/75 pr-0.5">
               <Hint text={`${ticker} ${formatPercentPlain(weight)}`}>
-                <div
-                  className="h-full rounded-sm transition-[width] duration-300 ease-out"
-                  style={{
-                    width: `${widthPct}%`,
-                    backgroundColor: BAR_COLORS[ticker],
-                  }}
+                <FillBar
+                  percent={weight * 100}
+                  index={index}
+                  style={{ backgroundColor: BAR_COLORS[ticker] }}
                 />
               </Hint>
             </div>

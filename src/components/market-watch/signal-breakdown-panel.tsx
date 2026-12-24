@@ -1,5 +1,6 @@
 "use client";
 
+import { FillBar } from "@/components/dashboard/fill-bar";
 import { Panel } from "@/components/dashboard/panel";
 import { useMarketWatch } from "@/hooks/use-market-watch";
 import { ASSET_COLORS } from "@/lib/asset-colors";
@@ -11,24 +12,23 @@ function DeltaRow({
   ticker,
   delta,
   signal,
+  order,
 }: {
   ticker: Ticker;
   delta: number;
   signal: string;
+  order: number;
 }) {
   const positive = delta >= 0;
   return (
-    <div className="grid grid-cols-[44px_1fr_auto] items-center gap-2">
+    <div className="grid grid-cols-[44px_1fr_auto] items-center gap-2" style={{ order }}>
       <span className="delta-label" style={{ color: ASSET_COLORS[ticker] }}>
         {ticker}
       </span>
       <div className="delta-bar-track">
-        <div
-          className={cn("delta-bar-fill", positive && "positive")}
-          style={{
-            width: `${Math.min(100, Math.abs(delta) * 400)}%`,
-            marginLeft: positive ? undefined : "auto",
-          }}
+        <FillBar
+          percent={Math.abs(delta) * 400}
+          className={cn("delta-bar-fill", positive ? "positive" : "from-right ml-auto")}
         />
       </div>
       <div className="text-right">
@@ -51,7 +51,7 @@ export function SignalBreakdownPanel() {
   const buy = m.rows.filter((r) => r.bias === "Increase");
   const sell = m.rows.filter((r) => r.bias === "Reduce");
   const hold = m.rows.filter((r) => r.bias === "Hold");
-  const sorted = [...m.rows].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  const bySize = [...m.rows].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   const largestNegative = [...m.rows]
     .filter((r) => r.delta < 0)
     .sort((a, b) => a.delta - b.delta)[0];
@@ -79,12 +79,14 @@ export function SignalBreakdownPanel() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col justify-evenly gap-2">
-        {sorted.map((row) => (
+        {/* Sorted with `order`: moving the elements would restart their animation. */}
+        {m.rows.map((row) => (
           <DeltaRow
             key={row.ticker}
             ticker={row.ticker}
             delta={row.delta}
             signal={row.signalLabel}
+            order={bySize.indexOf(row)}
           />
         ))}
       </div>

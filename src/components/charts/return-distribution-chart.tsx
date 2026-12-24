@@ -40,6 +40,7 @@ export function ReturnDistributionChart({ dist }: { dist: ReturnDistribution }) 
           fill={CHART.bar}
           activeBar={{ fill: CHART.barHighlight }}
           radius={[2, 2, 0, 0]}
+          isAnimationActive={false}
         />
       </BarChart>
     </ChartFrame>

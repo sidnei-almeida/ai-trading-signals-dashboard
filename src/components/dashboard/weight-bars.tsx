@@ -1,3 +1,4 @@
+import { FillBar } from "@/components/dashboard/fill-bar";
 import { RL_TICKERS } from "@/lib/constants";
 import { formatAllocation } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -21,9 +22,8 @@ export function WeightBars({
 }) {
   return (
     <div className={cn("flex w-full grow flex-col justify-evenly gap-1.5", className)}>
-      {RL_TICKERS.map((ticker) => {
+      {RL_TICKERS.map((ticker, index) => {
         const weight = weights[ticker] ?? 0;
-        const widthPct = Math.min(100, Math.max(0, weight * 100));
 
         return (
           <div
@@ -34,12 +34,10 @@ export function WeightBars({
               {ticker}
             </span>
             <div className="h-4 w-full overflow-hidden rounded-sm bg-zinc-800/70">
-              <div
-                className="h-full rounded-sm transition-[width] duration-300 ease-out"
-                style={{
-                  width: `${widthPct}%`,
-                  backgroundColor: BAR_COLORS[ticker],
-                }}
+              <FillBar
+                percent={weight * 100}
+                index={index}
+                style={{ backgroundColor: BAR_COLORS[ticker] }}
               />
             </div>
             <span className="text-right font-mono text-xs font-medium tabular-nums text-zinc-200">
